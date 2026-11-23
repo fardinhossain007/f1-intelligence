@@ -7,7 +7,6 @@ A Big Data Analytics coursework project for Formula 1 competitor analysis and pr
 - [Dashboard preview](dashboard/preview.html) · Open locally in a browser to explore the five planned views.
 - [Dashboard and data design](dashboard/README.md) · Screen plan, metrics, and data contracts.
 - [Two-race data pilot](data/README.md) · Offline FastF1 export for Bahrain and Melbourne 2024, with 2,127 normalized lap records and supporting tables.
-- [Project brief](F1_Intelligence_Codex_Project_Context.md) · Goals and scope.
 
 ## Hadoop handoff
 
