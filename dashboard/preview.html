@@ -6,36 +6,47 @@
 <meta name="color-scheme" content="dark">
 <title>F1 Intelligence · Dashboard Preview</title>
 <style>
-:root{--bg:#131518;--rail:#181a1e;--panel:#1b1e22;--line:#31353b;--text:#f2f1ed;--muted:#a9adb5;--accent:#e8fc72;--rival:#fb927f;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+:root{--bg:#0a1124;--rail:#0e1830;--panel:#121e38;--line:#2b3b5c;--text:#f5f7fd;--muted:#aab8d3;--accent:#ffd64b;--rival:#ff8c95;--red:#f6384e;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,#172b55 0,transparent 54%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
 .shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
-aside{background:var(--rail);border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:38px}
-.brand{display:flex;align-items:center;gap:12px;padding:0 8px;letter-spacing:-.04em;font-size:19px;font-weight:750}
-.mark{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:#1c2210;font:800 16px var(--mono)}
+aside{background:linear-gradient(180deg,#141f3c,var(--rail) 310px);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:24px}
+.brand{padding:0 8px 0 12px;border-left:3px solid var(--red);letter-spacing:-.04em;font-size:20px;font-weight:760;line-height:1.25}
+.team-mark{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:linear-gradient(125deg,#1d3157,#101b34 72%);padding:12px 16px}
+.team-mark img{display:block;width:min(100%,136px);height:auto}
+.header-end,.marks{display:flex;align-items:center}
+.header-end{gap:14px}
+.marks{gap:11px;border-left:1px solid var(--line);padding-left:14px}
+.marks a{display:grid;place-items:center;min-height:30px;padding:2px}
+.marks img{display:block}
+.marks .formula-mark{width:46px;height:auto}
+.marks .fia-mark{width:33px;height:auto}
 nav{display:grid;gap:5px}
 nav button{border:1px solid transparent;border-radius:7px;background:none;color:var(--muted);text-align:left;padding:11px 10px;font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
-nav button:hover{background:#22252b;color:var(--text)}
-nav button[aria-current="page"]{background:#282e24;border-color:#414a32;color:var(--accent)}
+nav button:hover{background:#182747;color:var(--text)}
+nav button[aria-current="page"]{background:#222842;border-color:#414e72;color:var(--text);box-shadow:inset 3px 0 var(--red)}
+nav button[aria-current="page"] .icon{color:var(--accent)}
 .icon{font:15px var(--mono);width:20px;text-align:center}
 .rail-note{margin-top:auto;color:var(--muted);padding:12px 8px 0;border-top:1px solid var(--line);font-size:12px}
 main{min-width:0}
-header{min-height:60px;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+header{min-height:60px;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#0d172b}
 .scope{color:var(--muted);font-size:13px}
-.status{color:var(--accent);font:11px var(--mono);border:1px solid #4a5138;background:#24291d;padding:6px 9px;border-radius:5px;white-space:nowrap}
+.status{color:var(--accent);font:11px var(--mono);border:1px solid #5b5137;background:#2a2731;padding:6px 9px;border-radius:5px;white-space:nowrap}
 .content{padding:28px 32px 42px;max-width:1460px;margin:auto}
-.heading{margin-bottom:22px}
+.heading{margin-bottom:22px;padding:13px 0 4px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--red) 0 64px,var(--accent) 64px 86px,#2b3b5c 86px 100%) 1}
 h1{font-size:clamp(30px,4vw,47px);line-height:1.07;letter-spacing:-.055em;margin:0 0 9px;font-weight:760}
 p{margin:0;color:var(--muted)}
-.filters{display:grid;grid-template-columns:1.25fr 1.1fr .7fr 1fr 1fr .9fr;gap:8px;padding:10px;background:#17191c;border:1px solid var(--line);border-radius:9px;margin-bottom:16px}
-.filter{min-width:0;background:#22252a;border:1px solid #34383f;border-radius:5px;padding:7px 9px}
+.filters{display:grid;grid-template-columns:1.25fr 1.1fr .7fr 1fr 1fr .9fr;gap:8px;padding:10px;background:#0e1930;border:1px solid var(--line);border-radius:9px;margin-bottom:16px}
+.filter{min-width:0;background:#162441;border:1px solid #304469;border-radius:5px;padding:7px 9px}
 .label,.unit{display:block;color:var(--muted);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em}
-.filter select{display:block;width:100%;min-width:0;margin-top:2px;border:0;background:#22252a;color:var(--text);font:600 13px system-ui,sans-serif;cursor:pointer}
+.filter select{display:block;width:100%;min-width:0;margin-top:2px;border:0;background:#162441;color:var(--text);font:600 13px system-ui,sans-serif;cursor:pointer}
 .filter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter strong{display:block;font-size:13px;font-weight:620;overflow-wrap:anywhere}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
 .metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-width:0}
 .metric{padding:14px 15px 12px}
+.metric:nth-child(1){border-top-color:var(--accent)}
+.metric:nth-child(2){border-top-color:var(--red)}
 .metric strong{display:block;font:600 28px/1.3 var(--mono);margin:4px 0 1px}
 .metric p{font-size:12px}
 .baseline{color:var(--accent)}.rival{color:var(--rival)}
@@ -48,15 +59,15 @@ h2{margin:0;font-size:15px;font-weight:690;letter-spacing:-.015em}
 .legend span{white-space:nowrap}
 .legend i{display:inline-block;width:13px;height:2px;margin-right:5px;vertical-align:middle;background:currentColor}
 .chart{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:200px 20px;gap:5px 6px}
-.plot{position:relative;display:grid;place-items:center;min-width:0;border-left:1px solid #41464d;border-bottom:1px solid #41464d;background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#2c3036 calc(25% - 1px) 25%),repeating-linear-gradient(to right,transparent 0 calc(20% - 1px),#2c3036 calc(20% - 1px) 20%)}
+.plot{position:relative;display:grid;place-items:center;min-width:0;border-left:1px solid #40557b;border-bottom:1px solid #40557b;background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#223354 calc(25% - 1px) 25%),repeating-linear-gradient(to right,transparent 0 calc(20% - 1px),#223354 calc(20% - 1px) 20%)}
 .y-label{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;text-align:center}
 .x-label{grid-column:2;text-align:center}
-.empty{position:relative;color:#c5c8ce;background:#23262b;border:1px dashed #494e55;border-radius:5px;padding:6px 9px;font:11px var(--mono);text-align:center}
+.empty{position:relative;color:#cad4e9;background:#152441;border:1px dashed #465a7f;border-radius:5px;padding:6px 9px;font:11px var(--mono);text-align:center}
 .compounds{display:flex;flex-wrap:wrap;gap:11px;color:var(--muted);font-size:11px;margin:8px 0 12px}
 .compounds b{display:inline-block;border-radius:50%;height:7px;width:7px;margin-right:5px}
 .timeline{display:grid;gap:8px}
 .lane{display:grid;grid-template-columns:82px minmax(0,1fr);gap:9px;align-items:center;font-size:11px;color:var(--muted)}
-.track{height:21px;border:1px dashed #454a51;border-radius:4px;background:#202328;display:grid;place-items:center;font:10px var(--mono)}
+.track{height:21px;border:1px dashed #3b5074;border-radius:4px;background:#13213d;display:grid;place-items:center;font:10px var(--mono)}
 .note{margin-top:12px;color:var(--muted);font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
@@ -65,17 +76,19 @@ td{color:var(--text)}
 .scroll{overflow-x:auto}
 .stack{display:grid;gap:13px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.footer-link{color:var(--accent);text-decoration-color:#8e9d50;text-underline-offset:3px}
+.footer-link{color:var(--accent);text-decoration-color:#917d39;text-underline-offset:3px}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:1030px){.shell{grid-template-columns:185px minmax(0,1fr)}.content,header{padding-left:20px;padding-right:20px}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
-@media(max-width:680px){.shell{display:block}aside{gap:9px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.rail-note{display:none}nav{display:flex;overflow:auto;padding:3px 1px}nav button{white-space:nowrap;padding:7px 8px}.icon{display:none}.content,header{padding-left:12px;padding-right:12px}.content{padding-top:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.shell{display:block}aside{gap:9px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.team-mark{padding:4px 8px}.team-mark img{width:71px}.rail-note{display:none}nav{display:flex;grid-column:1/-1;overflow:auto;padding:3px 1px}nav button{white-space:nowrap;padding:7px 8px}.icon{display:none}.content,header{padding-left:12px;padding-right:12px}.content{padding-top:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.header-end{gap:7px}.marks{gap:4px;padding-left:7px}.marks .formula-mark{width:28px}.marks .fia-mark{width:23px}.status{font-size:9px;padding:4px}.scope{font-size:11px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside>
-  <div class="brand"><span class="mark" aria-hidden="true">F1</span>F1 Intelligence</div>
+  <div class="brand">F1 Intelligence</div>
+  <a class="team-mark" href="https://www.redbullracing.com/int-en"><img src="assets/red-bull-racing.svg" alt="Oracle Red Bull Racing"></a>
   <nav aria-label="Dashboard views">
     <button type="button" data-view="briefing" aria-current="page"><span class="icon" aria-hidden="true">▤</span>Weekend briefing</button>
     <button type="button" data-view="competitors"><span class="icon" aria-hidden="true">⇄</span>Competitors</button>
@@ -86,7 +99,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <div class="rail-note"><a class="footer-link" href="README.md">Screen plan &amp; data fields</a></div>
 </aside>
 <main>
-  <header><div class="scope">Bahrain Grand Prix / 2024 / Race</div><span class="status">DESIGN PREVIEW</span></header>
+  <header>
+    <div class="scope">Bahrain Grand Prix / 2024 / Race</div>
+    <div class="header-end">
+      <span class="status">COURSEWORK PREVIEW</span>
+      <div class="marks" aria-label="Motorsport references">
+        <a href="https://www.formula1.com/"><img class="formula-mark" src="assets/formula-1.svg" alt="Formula 1"></a>
+        <a href="https://www.fia.com/"><img class="fia-mark" src="assets/fia.png" alt="FIA"></a>
+      </div>
+    </div>
+  </header>
   <div class="content">
     <div class="heading">
       <h1 id="title">Weekend briefing</h1>

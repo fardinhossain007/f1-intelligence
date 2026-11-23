@@ -44,3 +44,9 @@ Use a stable circuit key for the venue and a separate layout key where comparabl
 ## Class demo
 
 Start with Bahrain 2024 for the race comparison, then switch to Melbourne to show the same views with a different circuit. For a chronological 2025 demo, start at Melbourne (Round 1), then switch to Bahrain (Round 4). In Strategy replay, the selected edition becomes the pre-race target. Use earlier editions of the same circuit as primary evidence and hold the target race out until the review. [Official 2025 F1 calendar](https://www.formula1.com/en/racing/2025)
+
+## Visual references
+
+The preview uses a navy, red, and yellow palette inspired by Oracle Red Bull Racing. The logos link to their respective organizations. This is an independent coursework project.
+
+[Oracle Red Bull Racing logo](https://www.redbullracing.com/_next/static/media/ORBR_logo_2026.4059dac5.svg) · [Formula 1 logo](https://media.formula1.com/image/upload/v1677237319/etc/designs/fom-website/images/f1_logo.svg) · [FIA logo](https://www.fia.com/sites/all/themes/penceo_theme/images/fia-footer-logo.png)
