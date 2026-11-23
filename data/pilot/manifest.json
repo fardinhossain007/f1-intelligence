@@ -1,0 +1,137 @@
+{
+  "fastf1_version": "3.7.0",
+  "sessions": {
+    "2024-r01-race": {
+      "entrants": 20,
+      "teams": 10,
+      "laps": 1129,
+      "clean_laps": 988,
+      "clean_laps_by_team": {
+        "alpine": 98,
+        "aston_martin": 103,
+        "ferrari": 101,
+        "haas": 98,
+        "mclaren": 96,
+        "mercedes": 99,
+        "rb": 96,
+        "red_bull": 100,
+        "sauber": 101,
+        "williams": 96
+      },
+      "clean_tire_age_rows": 988,
+      "stints": 63,
+      "missing_lap_time_rows": 2,
+      "missing_compound_rows": 0,
+      "missing_tire_age_rows": 0,
+      "pit_entries": 43,
+      "paired_pit_visits": 43,
+      "condition_rows": {
+        "weather": 157,
+        "track_status": 7
+      },
+      "spot_check_stint": {
+        "driver_number": "16",
+        "stint": 2,
+        "compound": "HARD",
+        "clean_laps": 21,
+        "median_lap_time_s": 96.831
+      },
+      "spot_check_pit_visit": {
+        "session_id": "2024-r01-race",
+        "entrant_id": "2024-r01-race:16",
+        "entry_lap": 11,
+        "entry_s": 4679.892,
+        "exit_lap": 12,
+        "exit_s": 4703.94,
+        "pit_lane_elapsed_s": 24.048,
+        "compound_before": "SOFT",
+        "compound_after": "HARD",
+        "entry_lap_track_status": "1",
+        "exit_lap_track_status": "1",
+        "pairing": "paired_by_timing"
+      }
+    },
+    "2024-r03-race": {
+      "entrants": 19,
+      "teams": 10,
+      "laps": 998,
+      "clean_laps": 851,
+      "clean_laps_by_team": {
+        "alpine": 98,
+        "aston_martin": 100,
+        "ferrari": 100,
+        "haas": 101,
+        "mclaren": 98,
+        "mercedes": 60,
+        "rb": 98,
+        "red_bull": 51,
+        "sauber": 96,
+        "williams": 49
+      },
+      "clean_tire_age_rows": 851,
+      "stints": 55,
+      "missing_lap_time_rows": 3,
+      "missing_compound_rows": 0,
+      "missing_tire_age_rows": 0,
+      "pit_entries": 37,
+      "paired_pit_visits": 36,
+      "condition_rows": {
+        "weather": 144,
+        "track_status": 9
+      },
+      "spot_check_stint": {
+        "driver_number": "16",
+        "stint": 2,
+        "compound": "HARD",
+        "clean_laps": 21,
+        "median_lap_time_s": 81.952
+      },
+      "spot_check_pit_visit": {
+        "session_id": "2024-r03-race",
+        "entrant_id": "2024-r03-race:16",
+        "entry_lap": 9,
+        "entry_s": 4260.168,
+        "exit_lap": 10,
+        "exit_s": 4277.342,
+        "pit_lane_elapsed_s": 17.174,
+        "compound_before": "MEDIUM",
+        "compound_after": "HARD",
+        "entry_lap_track_status": "1",
+        "exit_lap_track_status": "1",
+        "pairing": "paired_by_timing"
+      }
+    }
+  },
+  "files": {
+    "laps/2024-r01-race.jsonl": {
+      "rows": 1129,
+      "bytes": 606142,
+      "sha256": "3dcf3d6d71aa59ed22ab82847d3939acc041648e8f673cf3b3f05dc8f41262e7"
+    },
+    "entrants.jsonl": {
+      "rows": 39,
+      "bytes": 6607,
+      "sha256": "13698637ff27069664b4fe6a9f58d885f5c66f7a2db93ad2b324f7ffdd463405"
+    },
+    "pit_visits.jsonl": {
+      "rows": 80,
+      "bytes": 23338,
+      "sha256": "5db64ff8fc6ebf634ac03f67719f79c608c66264cfa5a81b2f3fcedc68472fc7"
+    },
+    "conditions.jsonl": {
+      "rows": 317,
+      "bytes": 38103,
+      "sha256": "42a2c732a96338d1c99cf64efa40d79b9670ddff87889d7ec48a9e8b4fde9ec9"
+    },
+    "sessions.jsonl": {
+      "rows": 2,
+      "bytes": 937,
+      "sha256": "e5b84b224698c7f3e60efb97e3a28e58606d7cd61f47b12e1a3d2887d1c23b13"
+    },
+    "laps/2024-r03-race.jsonl": {
+      "rows": 998,
+      "bytes": 536888,
+      "sha256": "5a5052b4ebf1c951b6e1d322c46ec910e564aa70c4dfa12c3a259097300d3558"
+    }
+  }
+}

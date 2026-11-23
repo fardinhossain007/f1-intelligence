@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>F1 Intelligence · Dashboard Preview</title>
+<style>
+:root{--bg:#131518;--rail:#181a1e;--panel:#1b1e22;--line:#31353b;--text:#f2f1ed;--muted:#a9adb5;--accent:#e8fc72;--rival:#fb927f;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+aside{background:var(--rail);border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:38px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px;letter-spacing:-.04em;font-size:19px;font-weight:750}
+.mark{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:#1c2210;font:800 16px var(--mono)}
+nav{display:grid;gap:5px}
+nav button{border:1px solid transparent;border-radius:7px;background:none;color:var(--muted);text-align:left;padding:11px 10px;font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
+nav button:hover{background:#22252b;color:var(--text)}
+nav button[aria-current="page"]{background:#282e24;border-color:#414a32;color:var(--accent)}
+.icon{font:15px var(--mono);width:20px;text-align:center}
+.rail-note{margin-top:auto;color:var(--muted);padding:12px 8px 0;border-top:1px solid var(--line);font-size:12px}
+main{min-width:0}
+header{min-height:60px;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.scope{color:var(--muted);font-size:13px}
+.status{color:var(--accent);font:11px var(--mono);border:1px solid #4a5138;background:#24291d;padding:6px 9px;border-radius:5px;white-space:nowrap}
+.content{padding:28px 32px 42px;max-width:1460px;margin:auto}
+.heading{margin-bottom:22px}
+h1{font-size:clamp(30px,4vw,47px);line-height:1.07;letter-spacing:-.055em;margin:0 0 9px;font-weight:760}
+p{margin:0;color:var(--muted)}
+.filters{display:grid;grid-template-columns:1.25fr 1.1fr .7fr 1fr 1fr .9fr;gap:8px;padding:10px;background:#17191c;border:1px solid var(--line);border-radius:9px;margin-bottom:16px}
+.filter{min-width:0;background:#22252a;border:1px solid #34383f;border-radius:5px;padding:7px 9px}
+.label,.unit{display:block;color:var(--muted);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.filter select{display:block;width:100%;min-width:0;margin-top:2px;border:0;background:#22252a;color:var(--text);font:600 13px system-ui,sans-serif;cursor:pointer}
+.filter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.filter strong{display:block;font-size:13px;font-weight:620;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
+.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-width:0}
+.metric{padding:14px 15px 12px}
+.metric strong{display:block;font:600 28px/1.3 var(--mono);margin:4px 0 1px}
+.metric p{font-size:12px}
+.baseline{color:var(--accent)}.rival{color:var(--rival)}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:13px;margin-bottom:13px}
+.card{padding:15px 16px}
+.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+h2{margin:0;font-size:15px;font-weight:690;letter-spacing:-.015em}
+.card-head p{font-size:12px;margin-top:2px}
+.legend{font:10px/1.5 var(--mono);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:13px;height:2px;margin-right:5px;vertical-align:middle;background:currentColor}
+.chart{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:200px 20px;gap:5px 6px}
+.plot{position:relative;display:grid;place-items:center;min-width:0;border-left:1px solid #41464d;border-bottom:1px solid #41464d;background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#2c3036 calc(25% - 1px) 25%),repeating-linear-gradient(to right,transparent 0 calc(20% - 1px),#2c3036 calc(20% - 1px) 20%)}
+.y-label{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;text-align:center}
+.x-label{grid-column:2;text-align:center}
+.empty{position:relative;color:#c5c8ce;background:#23262b;border:1px dashed #494e55;border-radius:5px;padding:6px 9px;font:11px var(--mono);text-align:center}
+.compounds{display:flex;flex-wrap:wrap;gap:11px;color:var(--muted);font-size:11px;margin:8px 0 12px}
+.compounds b{display:inline-block;border-radius:50%;height:7px;width:7px;margin-right:5px}
+.timeline{display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:82px minmax(0,1fr);gap:9px;align-items:center;font-size:11px;color:var(--muted)}
+.track{height:21px;border:1px dashed #454a51;border-radius:4px;background:#202328;display:grid;place-items:center;font:10px var(--mono)}
+.note{margin-top:12px;color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:550}
+td{color:var(--text)}
+.scroll{overflow-x:auto}
+.stack{display:grid;gap:13px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.footer-link{color:var(--accent);text-decoration-color:#8e9d50;text-underline-offset:3px}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:1030px){.shell{grid-template-columns:185px minmax(0,1fr)}.content,header{padding-left:20px;padding-right:20px}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:680px){.shell{display:block}aside{gap:9px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.rail-note{display:none}nav{display:flex;overflow:auto;padding:3px 1px}nav button{white-space:nowrap;padding:7px 8px}.icon{display:none}.content,header{padding-left:12px;padding-right:12px}.content{padding-top:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><span class="mark" aria-hidden="true">F1</span>F1 Intelligence</div>
+  <nav aria-label="Dashboard views">
+    <button type="button" data-view="briefing" aria-current="page"><span class="icon" aria-hidden="true">▤</span>Weekend briefing</button>
+    <button type="button" data-view="competitors"><span class="icon" aria-hidden="true">⇄</span>Competitors</button>
+    <button type="button" data-view="stints"><span class="icon" aria-hidden="true">▰</span>Stints &amp; conditions</button>
+    <button type="button" data-view="strategy"><span class="icon" aria-hidden="true">◇</span>Strategy replay</button>
+    <button type="button" data-view="telemetry"><span class="icon" aria-hidden="true">⌁</span>Telemetry</button>
+  </nav>
+  <div class="rail-note"><a class="footer-link" href="README.md">Screen plan &amp; data fields</a></div>
+</aside>
+<main>
+  <header><div class="scope">Bahrain Grand Prix / 2024 / Race</div><span class="status">DESIGN PREVIEW</span></header>
+  <div class="content">
+    <div class="heading">
+      <h1 id="title">Weekend briefing</h1>
+      <p id="description">Compare Red Bull and Ferrari on race pace, tire stints, and pit timing.</p>
+    </div>
+    <div class="filters" aria-label="Race and comparison selections">
+      <label class="filter"><span class="label">Circuit</span><select id="circuit"></select></label>
+      <label class="filter"><span class="label">Race edition</span><select id="edition"></select></label>
+      <div class="filter"><span class="label">Session</span><strong>Race</strong></div>
+      <div class="filter"><span class="label">Baseline</span><strong class="baseline">Red Bull</strong></div>
+      <div class="filter"><span class="label">Rival</span><strong class="rival">Ferrari</strong></div>
+      <div class="filter"><span class="label">Drivers</span><strong>All selected teams</strong></div>
+    </div>
+
+    <p id="coverage" class="note" style="margin:0 0 12px" role="status" hidden></p>
+
+    <section id="briefing" aria-label="Weekend briefing">
+      <div class="metrics">
+        <article class="metric"><span class="label baseline">Red Bull pace</span><strong>—</strong><p>Median clean-lap time</p></article>
+        <article class="metric"><span class="label rival">Ferrari pace</span><strong>—</strong><p>Median clean-lap time</p></article>
+        <article class="metric"><span class="label">Pace gap</span><strong>—</strong><p>Rival minus baseline, s/lap</p></article>
+        <article class="metric"><span class="label">Comparable laps</span><strong>—</strong><p>Eligible laps by team</p></article>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><div><h2>Race pace by lap</h2><p>Team median across selected drivers</p></div><div class="legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div>
+          <div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Clean laps will appear here</span></div><span class="unit x-label">Race lap</span></div>
+          <p class="note">Green-flag laps with valid timing. Pit laps and the opening lap are excluded.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Stint &amp; pit timeline</h2><p>Compound bands and pit laps by driver</p></div></div>
+          <div class="compounds"><span><b style="background:#fa827b"></b>Soft</span><span><b style="background:#ead06d"></b>Medium</span><span><b style="background:#e3e5e7"></b>Hard</span></div>
+          <div class="timeline">
+            <div class="lane"><span class="baseline">Red Bull A</span><div class="track">—</div></div>
+            <div class="lane"><span class="baseline">Red Bull B</span><div class="track">—</div></div>
+            <div class="lane"><span class="rival">Ferrari A</span><div class="track">—</div></div>
+            <div class="lane"><span class="rival">Ferrari B</span><div class="track">—</div></div>
+          </div>
+          <p class="note">Observed stops will sit on the race-lap timeline.</p>
+        </article>
+      </div>
+      <article class="card"><div class="card-head"><div><h2>Comparison summary</h2><p>Coverage and consistency for both rivals</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">Clean laps</th><th scope="col">Pace spread</th><th scope="col">Stints</th><th scope="col">Pit visits</th></tr></thead><tbody><tr><th scope="row" class="baseline">Red Bull</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row" class="rival">Ferrari</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></article>
+    </section>
+
+    <section id="competitors" aria-label="Competitors" hidden>
+      <div class="grid">
+        <article class="card"><div class="card-head"><div><h2>Lap-time distribution</h2><p>Median and interquartile range by team or driver</p></div><div class="legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Comparable lap distributions</span></div><span class="unit x-label">Team or driver</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Sector splits</h2><p>Median sector time for each side</p></div></div><table><thead><tr><th scope="col">Sector</th><th scope="col">Red Bull</th><th scope="col">Ferrari</th></tr></thead><tbody><tr><th scope="row">S1</th><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td></tr></tbody></table></article>
+      </div>
+      <article class="card"><div class="card-head"><div><h2>Contributing laps</h2><p>Inspect lap eligibility and exclusion reasons.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Lap</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Eligibility</th></tr></thead><tbody><tr><td colspan="5">Lap records will appear here.</td></tr></tbody></table></div></article>
+    </section>
+
+    <section id="stints" aria-label="Stints and conditions" hidden>
+      <div class="grid">
+        <article class="card"><div class="card-head"><div><h2>Pace by tire age</h2><p>Compare eligible laps within the selected compound.</p></div><div class="filter"><span class="label">Compound</span><strong>All</strong></div></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Tire-age pace curves</span></div><span class="unit x-label">Tire age · laps</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Track conditions</h2><p>Track temperature and flag changes</p></div></div><div class="chart"><span class="unit y-label">Temperature · °C</span><div class="plot"><span class="empty">Weather and flag observations</span></div><span class="unit x-label">Session time</span></div></article>
+      </div>
+      <article class="card"><div class="card-head"><div><h2>Stint &amp; pit history</h2><p>Tire age at the start of each stint, pit-entry lap, and pit-lane elapsed time when available.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Compound</th><th scope="col">Stint laps</th><th scope="col">Starting age</th><th scope="col">Pit-entry lap</th><th scope="col">Pit-lane time</th></tr></thead><tbody><tr><td colspan="6">Stint and pit records will appear here.</td></tr></tbody></table></div></article>
+    </section>
+
+    <section id="strategy" aria-label="Strategy replay" hidden>
+      <div class="grid">
+        <article class="card"><div class="card-head"><div><h2>Ranked tire plans</h2><p>Green-flag dry race scenarios</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Plan</th><th scope="col">Compound sequence</th><th scope="col">Pit window</th><th scope="col">Modeled time</th></tr></thead><tbody><tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">Alternative</th><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p class="note">The ranking will show the pace evidence and the assumption most likely to favor an alternative.</p></article>
+        <article class="card"><div class="card-head"><div><h2>Scenario assumptions</h2><p>Inputs available by the replay cutoff</p></div></div><div class="fields"><div class="filter"><span class="label">Target race</span><strong id="strategy-target">2024 Bahrain Grand Prix</strong></div><div class="filter"><span class="label">Cutoff</span><strong>Before race</strong></div><div class="filter"><span class="label">Pit loss</span><strong>—</strong></div><div class="filter"><span class="label">Track temperature</span><strong>—</strong></div><div class="filter"><span class="label">Tire inventory</span><strong>—</strong></div><div class="filter"><span class="label">Evidence races</span><strong>—</strong></div><div class="filter"><span class="label">Target driver</span><strong>—</strong></div></div></article>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-head"><div><h2>Strategy sensitivity</h2><p>Check where a change in pit loss favors another plan.</p></div></div><div class="chart"><span class="unit y-label">Time gap · s</span><div class="plot"><span class="empty">Plan comparison across assumptions</span></div><span class="unit x-label">Pit loss · s</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Race review</h2><p>Reveal actual stints and pit laps after reviewing the pre-race recommendation.</p></div></div><p class="note">Observed and modeled outcomes will be shown together for the plan that was run.</p></article>
+      </div>
+    </section>
+
+    <section id="telemetry" aria-label="Telemetry" hidden>
+      <div class="grid">
+        <div class="stack">
+          <article class="card"><div class="card-head"><div><h2>Speed</h2><p>Two laps compared at the same distance</p></div></div><div class="chart"><span class="unit y-label">Speed · km/h</span><div class="plot"><span class="empty">Speed traces for selected laps</span></div><span class="unit x-label">Lap distance · m</span></div></article>
+          <article class="card"><div class="card-head"><div><h2>Throttle, brake &amp; gear</h2><p>Aligned channels use the same distance axis.</p></div></div><div class="chart"><span class="unit y-label">Driver inputs</span><div class="plot"><span class="empty">Throttle, brake application, and gear traces</span></div><span class="unit x-label">Lap distance · m</span></div></article>
+        </div>
+        <div class="stack">
+          <article class="card"><div class="card-head"><div><h2>Lap selection</h2><p>Choose a driver and a lap for each side.</p></div></div><div class="fields"><div class="filter"><span class="label baseline">Baseline lap</span><strong>—</strong></div><div class="filter"><span class="label rival">Rival lap</span><strong>—</strong></div></div></article>
+          <article class="card"><div class="card-head"><div><h2>Circuit trace</h2><p>Locate the selected distance on the circuit.</p></div></div><div class="chart"><span class="unit y-label">Position Y</span><div class="plot"><span class="empty">Circuit position trace</span></div><span class="unit x-label">Position X</span></div></article>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+<script>
+// Circuit and race coverage from the local cache inventory. The preview has no race measurements.
+const catalog = {
+  "147": {"circuit":"Algarve International Circuit","editions":[{"id":"2021-05-02","event":"Portuguese Grand Prix","timing":true,"telemetry":true}]},
+  "9": {"circuit":"Austin","editions":[{"id":"2025-10-19","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2024-10-20","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-22","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-23","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2021-10-24","event":"United States Grand Prix","timing":true,"telemetry":true}]},
+  "63": {"circuit":"Bahrain · Sakhir","editions":[{"id":"2025-04-13","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-02","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2023-03-05","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2022-03-20","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2021-03-28","event":"Bahrain Grand Prix","timing":true,"telemetry":true}]},
+  "144": {"circuit":"Baku","editions":[{"id":"2025-09-21","event":"Azerbaijan Grand Prix","timing":false,"telemetry":false},{"id":"2024-09-15","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2023-04-30","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2022-06-12","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-06","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true}]},
+  "15": {"circuit":"Catalunya","editions":[{"id":"2025-06-01","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-23","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2023-06-04","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-22","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2021-05-09","event":"Spanish Grand Prix","timing":true,"telemetry":true}]},
+  "4": {"circuit":"Hungaroring","editions":[{"id":"2025-08-03","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2024-07-21","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-23","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-31","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2021-08-01","event":"Hungarian Grand Prix","timing":true,"telemetry":true}]},
+  "6": {"circuit":"Imola","editions":[{"id":"2025-05-18","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-19","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2022-04-24","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2021-04-18","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true}]},
+  "14": {"circuit":"Interlagos","editions":[{"id":"2025-11-09","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2024-11-03","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-05","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2022-11-13","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-14","event":"São Paulo Grand Prix","timing":true,"telemetry":true}]},
+  "59": {"circuit":"Istanbul","editions":[{"id":"2021-10-10","event":"Turkish Grand Prix","timing":true,"telemetry":true}]},
+  "149": {"circuit":"Jeddah","editions":[{"id":"2025-04-20","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-09","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2023-03-19","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2022-03-27","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2021-12-05","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true}]},
+  "152": {"circuit":"Las Vegas","editions":[{"id":"2025-11-22","event":"Las Vegas Grand Prix","timing":true,"telemetry":true},{"id":"2024-11-23","event":"Las Vegas Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-18","event":"Las Vegas Grand Prix","timing":true,"telemetry":true}]},
+  "150": {"circuit":"Losail","editions":[{"id":"2025-11-30","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2024-12-01","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-08","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-21","event":"Qatar Grand Prix","timing":true,"telemetry":true}]},
+  "10": {"circuit":"Melbourne · Albert Park","editions":[{"id":"2025-03-16","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-24","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2023-04-02","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2022-04-10","event":"Australian Grand Prix","timing":true,"telemetry":true}]},
+  "65": {"circuit":"Mexico City","editions":[{"id":"2025-10-26","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2024-10-27","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-29","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-30","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-07","event":"Mexico City Grand Prix","timing":true,"telemetry":true}]},
+  "151": {"circuit":"Miami","editions":[{"id":"2025-05-04","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-05","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2023-05-07","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-08","event":"Miami Grand Prix","timing":true,"telemetry":true}]},
+  "22": {"circuit":"Monte Carlo","editions":[{"id":"2025-05-25","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-26","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2023-05-28","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-29","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2021-05-23","event":"Monaco Grand Prix","timing":true,"telemetry":true}]},
+  "23": {"circuit":"Montreal","editions":[{"id":"2025-06-15","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-09","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2023-06-18","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2022-06-19","event":"Canadian Grand Prix","timing":true,"telemetry":true}]},
+  "39": {"circuit":"Monza","editions":[{"id":"2025-09-07","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2024-09-01","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-03","event":"Italian Grand Prix","timing":true,"telemetry":false},{"id":"2022-09-11","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2021-09-12","event":"Italian Grand Prix","timing":true,"telemetry":true}]},
+  "28": {"circuit":"Paul Ricard","editions":[{"id":"2022-07-24","event":"French Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-20","event":"French Grand Prix","timing":true,"telemetry":true}]},
+  "49": {"circuit":"Shanghai","editions":[{"id":"2025-03-23","event":"Chinese Grand Prix","timing":true,"telemetry":true},{"id":"2024-04-21","event":"Chinese Grand Prix","timing":true,"telemetry":true}]},
+  "2": {"circuit":"Silverstone","editions":[{"id":"2023-07-09","event":"British Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-03","event":"British Grand Prix","timing":true,"telemetry":true},{"id":"2021-07-18","event":"British Grand Prix","timing":true,"telemetry":true}]},
+  "61": {"circuit":"Singapore","editions":[{"id":"2025-10-05","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2024-09-22","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-17","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-02","event":"Singapore Grand Prix","timing":true,"telemetry":true}]},
+  "79": {"circuit":"Sochi","editions":[{"id":"2021-09-26","event":"Russian Grand Prix","timing":true,"telemetry":true}]},
+  "7": {"circuit":"Spa-Francorchamps","editions":[{"id":"2025-07-27","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2024-07-28","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-30","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2022-08-28","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2021-08-29","event":"Belgian Grand Prix","timing":true,"telemetry":true}]},
+  "19": {"circuit":"Spielberg","editions":[{"id":"2025-06-29","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-30","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-02","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-10","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2021-07-04","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-27","event":"Styrian Grand Prix","timing":true,"telemetry":true}]},
+  "46": {"circuit":"Suzuka","editions":[{"id":"2025-04-06","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2024-04-07","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-24","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-09","event":"Japanese Grand Prix","timing":true,"telemetry":true}]},
+  "70": {"circuit":"Yas Marina Circuit","editions":[{"id":"2024-12-08","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-26","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2022-11-20","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2021-12-12","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true}]},
+  "55": {"circuit":"Zandvoort","editions":[{"id":"2025-08-31","event":"Dutch Grand Prix","timing":false,"telemetry":false},{"id":"2024-08-25","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2023-08-27","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2022-09-04","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2021-09-05","event":"Dutch Grand Prix","timing":true,"telemetry":true}]}
+};
+const views = {
+  briefing: {title: 'Weekend briefing', description: 'Compare Red Bull and Ferrari on race pace, tire stints, and pit timing.'},
+  competitors: {title: 'Competitor comparison', description: 'See how the rivals compare on pace, consistency, and sector times.'},
+  stints: {title: 'Stints & conditions', description: 'Explore how pace changes with tire age and track conditions.'},
+  strategy: {title: 'Strategy replay', description: 'Compare tire sequences and pit windows using evidence available before the race.'},
+  telemetry: {title: 'Telemetry', description: 'Compare speed and driver inputs at the same points around the circuit.'}
+};
+const buttons = [...document.querySelectorAll('[data-view]')];
+const circuitSelect = document.getElementById('circuit');
+const editionSelect = document.getElementById('edition');
+const coverage = document.getElementById('coverage');
+let activeView = 'briefing';
+
+function updateScope() {
+  const edition = catalog[circuitSelect.value].editions.find(item => item.id === editionSelect.value);
+  const season = edition.id.slice(0, 4);
+  const mode = activeView === 'strategy' ? 'Pre-race replay' : 'Race';
+  document.querySelector('.scope').textContent = `${edition.event} / ${season} / ${mode}`;
+  document.getElementById('strategy-target').textContent = `${season} ${edition.event}`;
+  if (!edition.timing) {
+    coverage.textContent = 'Race timing for this edition is missing from the local cache.';
+  } else if (activeView === 'telemetry' && !edition.telemetry) {
+    coverage.textContent = 'Car or position telemetry for this edition is missing from the local cache.';
+  } else {
+    coverage.textContent = '';
+  }
+  coverage.hidden = !coverage.textContent;
+}
+
+function loadEditions(preferredYear) {
+  const editions = catalog[circuitSelect.value].editions;
+  const yearCounts = new Map();
+  for (const edition of editions) {
+    const year = edition.id.slice(0, 4);
+    yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
+  }
+  editionSelect.replaceChildren(...editions.map(edition => {
+    const year = edition.id.slice(0, 4);
+    const label = yearCounts.get(year) > 1 ? `${year} · ${edition.event}` : year;
+    return new Option(edition.timing ? label : `${label} · timing missing`, edition.id);
+  }));
+  const preferred = editions.find(edition => edition.id.startsWith(preferredYear) && edition.timing)
+    || editions.find(edition => edition.id.startsWith(preferredYear))
+    || editions.find(edition => edition.timing)
+    || editions[0];
+  editionSelect.value = preferred.id;
+  updateScope();
+}
+
+function showView(name) {
+  activeView = name;
+  document.getElementById('title').textContent = views[name].title;
+  document.getElementById('description').textContent = views[name].description;
+  for (const button of buttons) {
+    const active = button.dataset.view === name;
+    document.getElementById(button.dataset.view).hidden = !active;
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  updateScope();
+}
+
+const circuitOptions = Object.entries(catalog).sort((a, b) => a[1].circuit.localeCompare(b[1].circuit));
+circuitSelect.replaceChildren(...circuitOptions.map(([key, item]) => new Option(item.circuit, key)));
+circuitSelect.value = '63';
+loadEditions('2024');
+circuitSelect.addEventListener('change', () => loadEditions(editionSelect.value.slice(0, 4)));
+editionSelect.addEventListener('change', updateScope);
+for (const button of buttons) button.addEventListener('click', () => showView(button.dataset.view));
+</script>
+</body>
+</html>
