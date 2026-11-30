@@ -12,26 +12,42 @@ if [[ -z "$STREAMING_JAR" ]]; then
   exit 1
 fi
 
-HDFS_INPUT="/f1/pilot/laps"
-HDFS_OUTPUT="/f1/out/stint_summary"
-LOCAL_OUT="$ROOT_DIR/hadoop/out/stint_summary_hdfs"
+DEFAULT_FS="$("$HDFS_BIN" getconf -confKey fs.defaultFS 2>/dev/null || echo "file:///")"
+LOCAL_OUT="$ROOT_DIR/hadoop/out/stint_summary_hadoop"
 
-"$HDFS_BIN" dfs -mkdir -p "$HDFS_INPUT"
-"$HDFS_BIN" dfs -put -f "$ROOT_DIR"/data/pilot/laps/*.jsonl "$HDFS_INPUT/"
-"$HDFS_BIN" dfs -rm -r -f "$HDFS_OUTPUT"
+if [[ "$DEFAULT_FS" == file://* ]]; then
+  echo "Running Hadoop Streaming in standalone mode ($DEFAULT_FS)..."
+  rm -rf "$LOCAL_OUT"
+  "$HADOOP_BIN" jar "$STREAMING_JAR" \
+    -D stream.num.map.output.key.fields=3 \
+    -D mapreduce.job.name="f1-stint-summary" \
+    -files "$ROOT_DIR/hadoop/stint_summary/mapper.py,$ROOT_DIR/hadoop/stint_summary/reducer.py" \
+    -mapper "python3 mapper.py" \
+    -reducer "python3 reducer.py" \
+    -input "$ROOT_DIR/data/pilot/laps" \
+    -output "$LOCAL_OUT"
+else
+  echo "Running Hadoop Streaming in HDFS mode ($DEFAULT_FS)..."
+  HDFS_INPUT="/f1/pilot/laps"
+  HDFS_OUTPUT="/f1/out/stint_summary"
 
-"$HADOOP_BIN" jar "$STREAMING_JAR" \
-  -D stream.num.map.output.key.fields=3 \
-  -D mapreduce.job.name="f1-stint-summary" \
-  -files "$ROOT_DIR/hadoop/stint_summary/mapper.py,$ROOT_DIR/hadoop/stint_summary/reducer.py" \
-  -mapper "python3 mapper.py" \
-  -reducer "python3 reducer.py" \
-  -input "$HDFS_INPUT" \
-  -output "$HDFS_OUTPUT"
+  "$HDFS_BIN" dfs -mkdir -p "$HDFS_INPUT"
+  "$HDFS_BIN" dfs -put -f "$ROOT_DIR"/data/pilot/laps/*.jsonl "$HDFS_INPUT/"
+  "$HDFS_BIN" dfs -rm -r -f "$HDFS_OUTPUT"
 
-rm -rf "$LOCAL_OUT"
-mkdir -p "$LOCAL_OUT"
-"$HDFS_BIN" dfs -get "$HDFS_OUTPUT/part-*" "$LOCAL_OUT/"
+  "$HADOOP_BIN" jar "$STREAMING_JAR" \
+    -D stream.num.map.output.key.fields=3 \
+    -D mapreduce.job.name="f1-stint-summary" \
+    -files "$ROOT_DIR/hadoop/stint_summary/mapper.py,$ROOT_DIR/hadoop/stint_summary/reducer.py" \
+    -mapper "python3 mapper.py" \
+    -reducer "python3 reducer.py" \
+    -input "$HDFS_INPUT" \
+    -output "$HDFS_OUTPUT"
+
+  rm -rf "$LOCAL_OUT"
+  mkdir -p "$LOCAL_OUT"
+  "$HDFS_BIN" dfs -get "$HDFS_OUTPUT/part-*" "$LOCAL_OUT/"
+fi
 
 python3 "$ROOT_DIR/hadoop/stint_summary/verify_pilot.py" \
   --output "$LOCAL_OUT" \
