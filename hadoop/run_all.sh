@@ -16,8 +16,15 @@ else
   PACE_OUT="$ROOT_DIR/hadoop/out/pace_analysis_hadoop"
 fi
 
+if command -v spark-submit >/dev/null 2>&1; then
+  spark-submit --master local[*] "$ROOT_DIR/spark/strategy_replay.py"
+else
+  python3 "$ROOT_DIR/spark/strategy_replay.py" --local-fallback
+fi
+
 python3 "$ROOT_DIR/hadoop/export_dashboard_data.py" \
   --stints "$STINT_OUT" \
   --pace "$PACE_OUT" \
+  --strategy "$ROOT_DIR/spark/out/strategy_replay.json" \
   --pilot-dir "$ROOT_DIR/data/pilot" \
   --out-dir "$ROOT_DIR/dashboard/data"

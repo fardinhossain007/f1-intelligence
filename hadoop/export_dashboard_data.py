@@ -63,6 +63,12 @@ def main() -> int:
         help="Optional path to Hadoop pace_analysis output directory or file.",
     )
     parser.add_argument(
+        "--strategy",
+        type=Path,
+        default=repo_root / "spark/out/strategy_replay.json",
+        help="Optional path to Spark strategy_replay.json.",
+    )
+    parser.add_argument(
         "--pilot-dir",
         type=Path,
         default=repo_root / "data/pilot",
@@ -96,6 +102,9 @@ def main() -> int:
 
     stints = load_stints(stint_path)
     pace_rows = load_stints(pace_path) if pace_path and pace_path.exists() else []
+    strategy_sessions: dict[str, dict] = {}
+    if args.strategy and args.strategy.exists():
+        strategy_sessions = json.loads(args.strategy.read_text(encoding="utf-8")).get("sessions", {})
     sessions = load_jsonl(args.pilot_dir / "sessions.jsonl")
     entrants = load_jsonl(args.pilot_dir / "entrants.jsonl")
     pit_visits = load_jsonl(args.pilot_dir / "pit_visits.jsonl")
@@ -305,6 +314,7 @@ def main() -> int:
             "weather": weather,
             "track_status": track_status,
             "laps": compact_laps,
+            "strategy": strategy_sessions.get(sid),
         }
 
     args.out_dir.mkdir(parents=True, exist_ok=True)

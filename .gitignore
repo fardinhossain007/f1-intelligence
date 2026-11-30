@@ -9,3 +9,4 @@ __pycache__/
 /hadoop/out/
 /pig/tsv/
 /pig/out/
+/spark/out/

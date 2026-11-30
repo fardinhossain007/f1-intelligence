@@ -178,12 +178,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
     <section id="strategy" aria-label="Strategy replay" hidden>
       <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Ranked tire plans</h2><p>Green-flag dry race scenarios</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Plan</th><th scope="col">Compound sequence</th><th scope="col">Pit window</th><th scope="col">Modeled time</th></tr></thead><tbody><tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">Alternative</th><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p class="note">The ranking will show the pace evidence and the assumption most likely to favor an alternative.</p></article>
-        <article class="card"><div class="card-head"><div><h2>Scenario assumptions</h2><p>Inputs available by the replay cutoff</p></div></div><div class="fields"><div class="filter"><span class="label">Target race</span><strong id="strategy-target">2024 Bahrain Grand Prix</strong></div><div class="filter"><span class="label">Cutoff</span><strong>Before race</strong></div><div class="filter"><span class="label">Pit loss</span><strong>—</strong></div><div class="filter"><span class="label">Track temperature</span><strong>—</strong></div><div class="filter"><span class="label">Tire inventory</span><strong>—</strong></div><div class="filter"><span class="label">Evidence races</span><strong>—</strong></div><div class="filter"><span class="label">Target driver</span><strong>—</strong></div></div></article>
+        <article class="card"><div class="card-head"><div><h2>Ranked tire plans</h2><p>Green-flag dry race scenarios (Spark degradation model)</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Plan</th><th scope="col">Compound sequence</th><th scope="col">Pit window</th><th scope="col">Modeled time</th><th scope="col">Delta</th></tr></thead><tbody id="strategy-plans-tbody"><tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">Alternative</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p class="note">Modeled from per-compound tire-age linear degradation and observed pit-lane loss.</p></article>
+        <article class="card"><div class="card-head"><div><h2>Scenario assumptions</h2><p>Inputs available by the replay cutoff</p></div></div><div class="fields"><div class="filter"><span class="label">Target race</span><strong id="strategy-target">2024 Bahrain Grand Prix</strong></div><div class="filter"><span class="label">Cutoff</span><strong>Before race</strong></div><div class="filter"><span class="label">Pit loss</span><strong id="strat-pit-loss">—</strong></div><div class="filter"><span class="label">Track temperature</span><strong id="strat-track-temp">—</strong></div><div class="filter"><span class="label">Tire inventory</span><strong id="strat-tires">—</strong></div><div class="filter"><span class="label">Evidence laps</span><strong id="strat-evidence">—</strong></div><div class="filter"><span class="label">Reference driver</span><strong id="strat-driver">—</strong></div></div></article>
       </div>
       <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Strategy sensitivity</h2><p>Check where a change in pit loss favors another plan.</p></div></div><div class="chart"><span class="unit y-label">Time gap · s</span><div class="plot"><span class="empty">Plan comparison across assumptions</span></div><span class="unit x-label">Pit loss · s</span></div></article>
-        <article class="card"><div class="card-head"><div><h2>Race review</h2><p>Reveal actual stints and pit laps after reviewing the pre-race recommendation.</p></div></div><p class="note">Observed and modeled outcomes will be shown together for the plan that was run.</p></article>
+        <article class="card"><div class="card-head"><div><h2>Strategy sensitivity</h2><p>Time gap between top 2 plans across pit-loss assumptions.</p></div></div><div class="chart"><span class="unit y-label">Time gap · s</span><div class="plot" id="plot-strategy-sens"><span class="empty">Plan comparison across assumptions</span></div><span class="unit x-label">Pit loss · s</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Race review</h2><p>Actual observed pit laps vs. Spark recommendation.</p></div></div><p class="note" id="strat-review-note">Observed and modeled outcomes will be shown together for the plan that was run.</p></article>
       </div>
     </section>
 
@@ -376,6 +376,14 @@ function renderEmptyDashboard() {
   document.getElementById('sectors-tbody').innerHTML = '<tr><th scope="row">S1</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td><td>—</td></tr>';
   document.getElementById('laps-tbody').innerHTML = '<tr><td colspan="5">Lap records will appear here.</td></tr>';
   document.getElementById('stint-history-tbody').innerHTML = '<tr><td colspan="7">Stint and pit records will appear here.</td></tr>';
+  document.getElementById('strategy-plans-tbody').innerHTML = '<tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
+  document.getElementById('plot-strategy-sens').innerHTML = '<span class="empty">Plan comparison across assumptions</span>';
+  document.getElementById('strat-pit-loss').textContent = '—';
+  document.getElementById('strat-track-temp').textContent = '—';
+  document.getElementById('strat-tires').textContent = '—';
+  document.getElementById('strat-evidence').textContent = '—';
+  document.getElementById('strat-driver').textContent = '—';
+  document.getElementById('strat-review-note').textContent = 'Observed and modeled outcomes will be shown together for the plan that was run.';
 }
 
 function renderDashboard() {
@@ -513,6 +521,34 @@ function renderDashboard() {
       </tr>
     `;
   }).join('');
+
+  // Strategy replay (Spark)
+  const strat = data.strategy;
+  if (strat) {
+    document.getElementById('strat-pit-loss').textContent = `${strat.pit_loss_s}s`;
+    document.getElementById('strat-track-temp').textContent = strat.track_temp_c != null ? `${strat.track_temp_c} °C` : '—';
+    document.getElementById('strat-tires').textContent = strat.tire_inventory;
+    document.getElementById('strat-evidence').textContent = `${strat.evidence_laps} clean laps`;
+    document.getElementById('strat-driver').textContent = strat.target_driver;
+    document.getElementById('strategy-plans-tbody').innerHTML = strat.plans.map(p => `
+      <tr>
+        <th scope="row">${p.rank}</th>
+        <td>${p.sequence}</td>
+        <td>${p.pit_window}</td>
+        <td>${p.modeled_time_s.toFixed(1)}s</td>
+        <td>${p.delta_s === 0 ? 'Best' : `+${p.delta_s.toFixed(1)}s`}</td>
+      </tr>
+    `).join('');
+    renderLineChart(
+      document.getElementById('plot-strategy-sens'),
+      [{color: '#ffd64b', points: strat.sensitivity}],
+      'pit_loss_s', 'gap_s', 'Plan comparison across assumptions'
+    );
+    const rev = strat.actual_review;
+    document.getElementById('strat-review-note').textContent =
+      `Reference driver ${rev.driver} completed ${rev.observed_stops} stop(s) on lap(s) ${rev.observed_pit_laps.join(', ') || '—'}, ` +
+      `compared to Spark's preferred ${strat.plans[0].stops}-stop plan (${strat.plans[0].sequence}, window ${strat.plans[0].pit_window}).`;
+  }
 }
 
 function updateScope() {
