@@ -24,4 +24,24 @@ export HADOOP_HOME="$HOME/Downloads/hadoop-3.4.2"
 ./hadoop/stint_summary/run_hadoop.sh
 ```
 
-Both runners verify the output against `data/pilot/manifest.json`.
+Both runners verify the output against `data/pilot/manifest.json` and refresh `dashboard/data/`.
+
+## 2. Pace & Tire-Age Analysis (`hadoop/pace_analysis`)
+
+Filters clean laps and computes three aggregated metric tables in one Hadoop Streaming pass:
+
+- `lap_pace`: team median clean-lap time per race lap
+- `tire_age`: team median clean-lap time and sample count by `(compound, tire_age_laps)`
+- `sector_split`: team median Sector 1, 2, and 3 times (omitting nulls per sector)
+
+### Run locally
+
+```sh
+./hadoop/pace_analysis/run_local.sh
+```
+
+### Run on Ubuntu VM with Hadoop 3.4.2
+
+```sh
+./hadoop/pace_analysis/run_hadoop.sh
+```

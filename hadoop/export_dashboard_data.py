@@ -48,36 +48,54 @@ def percentile_linear(sorted_values: list[float], p: float) -> float:
 
 
 def main() -> int:
+    repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Export dashboard serving JSON/JS from Hadoop output.")
     parser.add_argument(
         "--stints",
         type=Path,
-        default=Path("hadoop/out/stint_summary_hadoop"),
+        default=repo_root / "hadoop/out/stint_summary_hadoop",
         help="Path to Hadoop stint_summary output directory or file.",
+    )
+    parser.add_argument(
+        "--pace",
+        type=Path,
+        default=None,
+        help="Optional path to Hadoop pace_analysis output directory or file.",
     )
     parser.add_argument(
         "--pilot-dir",
         type=Path,
-        default=Path("data/pilot"),
+        default=repo_root / "data/pilot",
         help="Path to pilot JSONL directory.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=Path("dashboard/data"),
+        default=repo_root / "dashboard/data",
         help="Output directory for serving files.",
     )
     args = parser.parse_args()
 
     stint_path = args.stints
     if not stint_path.exists():
-        fallback = Path("hadoop/out/stint_summary/part-00000.jsonl")
+        fallback = repo_root / "hadoop/out/stint_summary/part-00000.jsonl"
         if fallback.exists():
             stint_path = fallback
         else:
             raise FileNotFoundError(f"Could not find stint summary output at {args.stints} or {fallback}")
 
+    pace_path = args.pace
+    if pace_path is None:
+        for candidate in [
+            repo_root / "hadoop/out/pace_analysis_hadoop",
+            repo_root / "hadoop/out/pace_analysis/part-00000.jsonl",
+        ]:
+            if candidate.exists():
+                pace_path = candidate
+                break
+
     stints = load_stints(stint_path)
+    pace_rows = load_stints(pace_path) if pace_path and pace_path.exists() else []
     sessions = load_jsonl(args.pilot_dir / "sessions.jsonl")
     entrants = load_jsonl(args.pilot_dir / "entrants.jsonl")
     pit_visits = load_jsonl(args.pilot_dir / "pit_visits.jsonl")
@@ -108,6 +126,10 @@ def main() -> int:
     laps_by_session: dict[str, list[dict]] = defaultdict(list)
     for row in laps:
         laps_by_session[row["session_id"]].append(row)
+
+    pace_by_session: dict[str, list[dict]] = defaultdict(list)
+    for row in pace_rows:
+        pace_by_session[row["session_id"]].append(row)
 
     payload_sessions: dict[str, dict] = {}
     for sess in sessions:
@@ -154,11 +176,42 @@ def main() -> int:
                 tire_age_times[tid][lap["compound"]][int(lap["tire_age_laps"])].append(lt)
 
         team_pace_by_lap: dict[str, list[dict]] = {}
-        for tid, lap_dict in lap_times_by_team_lap.items():
-            team_pace_by_lap[tid] = [
-                {"lap": lap_no, "median_s": round(median(vals), 3), "n": len(vals)}
-                for lap_no, vals in sorted(lap_dict.items())
-            ]
+        mr_sectors: dict[str, dict[str, float | None]] = {}
+        tire_age_curves: dict[str, dict[str, list[dict]]] = {}
+
+        sess_pace = pace_by_session.get(sid, [])
+        if sess_pace:
+            by_team_lap: dict[str, list[dict]] = defaultdict(list)
+            by_team_comp: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+            for row in sess_pace:
+                mt = row["metric_type"]
+                tid = row["team_id"]
+                if mt == "lap_pace":
+                    by_team_lap[tid].append({"lap": row["lap"], "median_s": row["median_s"], "n": row["n"]})
+                elif mt == "tire_age":
+                    by_team_comp[tid][row["compound"]].append({"age": row["age"], "median_s": row["median_s"], "n": row["n"]})
+                elif mt == "sector_split":
+                    mr_sectors[tid] = {"s1": row["s1"], "s2": row["s2"], "s3": row["s3"]}
+            for tid, items in by_team_lap.items():
+                team_pace_by_lap[tid] = sorted(items, key=lambda r: r["lap"])
+            for tid, comp_dict in by_team_comp.items():
+                tire_age_curves[tid] = {
+                    comp: sorted(items, key=lambda r: r["age"])
+                    for comp, items in comp_dict.items()
+                }
+        else:
+            for tid, lap_dict in lap_times_by_team_lap.items():
+                team_pace_by_lap[tid] = [
+                    {"lap": lap_no, "median_s": round(median(vals), 3), "n": len(vals)}
+                    for lap_no, vals in sorted(lap_dict.items())
+                ]
+            for tid, comp_dict in tire_age_times.items():
+                tire_age_curves[tid] = {}
+                for comp, age_dict in comp_dict.items():
+                    tire_age_curves[tid][comp] = [
+                        {"age": age, "median_s": round(median(vals), 3), "n": len(vals)}
+                        for age, vals in sorted(age_dict.items())
+                    ]
 
         team_summary: dict[str, dict] = {}
         for tid, team_name in sorted(teams_map.items()):
@@ -171,6 +224,11 @@ def main() -> int:
                 iqr = 0.0
 
             sec = sectors_by_team[tid]
+            sectors_val = mr_sectors.get(tid) or {
+                "s1": round(median(sec["s1"]), 3) if sec["s1"] else None,
+                "s2": round(median(sec["s2"]), 3) if sec["s2"] else None,
+                "s3": round(median(sec["s3"]), 3) if sec["s3"] else None,
+            }
             team_summary[tid] = {
                 "team_id": tid,
                 "team_name": team_name,
@@ -179,11 +237,7 @@ def main() -> int:
                 "iqr_s": iqr,
                 "stints": sum(1 for s in sess_stints if s["team_id"] == tid),
                 "pit_visits": sum(1 for p in sess_pits if entrant_lookup[p["entrant_id"]]["team_id"] == tid),
-                "sectors": {
-                    "s1": round(median(sec["s1"]), 3) if sec["s1"] else None,
-                    "s2": round(median(sec["s2"]), 3) if sec["s2"] else None,
-                    "s3": round(median(sec["s3"]), 3) if sec["s3"] else None,
-                },
+                "sectors": sectors_val,
             }
 
         driver_distributions: list[dict] = []
@@ -204,15 +258,6 @@ def main() -> int:
                     "max_s": round(times[-1], 3) if times else None,
                 }
             )
-
-        tire_age_curves: dict[str, dict[str, list[dict]]] = {}
-        for tid, comp_dict in tire_age_times.items():
-            tire_age_curves[tid] = {}
-            for comp, age_dict in comp_dict.items():
-                tire_age_curves[tid][comp] = [
-                    {"age": age, "median_s": round(median(vals), 3), "n": len(vals)}
-                    for age, vals in sorted(age_dict.items())
-                ]
 
         weather = [
             {
