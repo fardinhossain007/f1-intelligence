@@ -52,3 +52,8 @@ fi
 python3 "$ROOT_DIR/hadoop/stint_summary/verify_pilot.py" \
   --output "$LOCAL_OUT" \
   --manifest "$ROOT_DIR/data/pilot/manifest.json"
+
+python3 "$ROOT_DIR/hadoop/export_dashboard_data.py" \
+  --stints "$LOCAL_OUT" \
+  --pilot-dir "$ROOT_DIR/data/pilot" \
+  --out-dir "$ROOT_DIR/dashboard/data"

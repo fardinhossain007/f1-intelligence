@@ -67,7 +67,14 @@ h2{margin:0;font-size:15px;font-weight:690;letter-spacing:-.015em}
 .compounds b{display:inline-block;border-radius:50%;height:7px;width:7px;margin-right:5px}
 .timeline{display:grid;gap:8px}
 .lane{display:grid;grid-template-columns:82px minmax(0,1fr);gap:9px;align-items:center;font-size:11px;color:var(--muted)}
-.track{height:21px;border:1px dashed #3b5074;border-radius:4px;background:#13213d;display:grid;place-items:center;font:10px var(--mono)}
+.track{position:relative;height:21px;border:1px dashed #3b5074;border-radius:4px;background:#13213d;display:grid;place-items:center;font:10px var(--mono);overflow:hidden}
+.stint-seg{position:absolute;top:2px;bottom:2px;border-radius:2px;display:flex;align-items:center;justify-content:center;font:700 9px var(--mono);color:#0a1124;overflow:hidden}
+.pit-mark{position:absolute;top:0;bottom:0;width:2px;background:#0a1124;z-index:2}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font:10px var(--mono);border:1px solid #304469}
+.badge.ok{color:#6ee7b7;border-color:#235c47;background:#102b24}
+.badge.no{color:#fda4af;border-color:#683341;background:#2b1620}
+.plot svg{width:100%;height:100%;display:block}
+.card-head select{border:1px solid #304469;border-radius:4px;background:#162441;color:var(--text);font:600 12px system-ui,sans-serif;padding:4px 8px;cursor:pointer}
 .note{margin-top:12px;color:var(--muted);font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
@@ -118,55 +125,55 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       <label class="filter"><span class="label">Circuit</span><select id="circuit"></select></label>
       <label class="filter"><span class="label">Race edition</span><select id="edition"></select></label>
       <div class="filter"><span class="label">Session</span><strong>Race</strong></div>
-      <div class="filter"><span class="label">Baseline</span><strong class="baseline">Red Bull</strong></div>
-      <div class="filter"><span class="label">Rival</span><strong class="rival">Ferrari</strong></div>
-      <div class="filter"><span class="label">Drivers</span><strong>All selected teams</strong></div>
+      <label class="filter"><span class="label">Baseline</span><select id="baseline" class="baseline"></select></label>
+      <label class="filter"><span class="label">Rival</span><select id="rival" class="rival"></select></label>
+      <div class="filter"><span class="label">Drivers</span><strong id="drivers-scope">All selected teams</strong></div>
     </div>
 
     <p id="coverage" class="note" style="margin:0 0 12px" role="status" hidden></p>
 
     <section id="briefing" aria-label="Weekend briefing">
       <div class="metrics">
-        <article class="metric"><span class="label baseline">Red Bull pace</span><strong>—</strong><p>Median clean-lap time</p></article>
-        <article class="metric"><span class="label rival">Ferrari pace</span><strong>—</strong><p>Median clean-lap time</p></article>
-        <article class="metric"><span class="label">Pace gap</span><strong>—</strong><p>Rival minus baseline, s/lap</p></article>
-        <article class="metric"><span class="label">Comparable laps</span><strong>—</strong><p>Eligible laps by team</p></article>
+        <article class="metric"><span class="label baseline" id="kpi-base-label">Red Bull pace</span><strong id="kpi-base-val">—</strong><p>Median clean-lap time</p></article>
+        <article class="metric"><span class="label rival" id="kpi-rival-label">Ferrari pace</span><strong id="kpi-rival-val">—</strong><p>Median clean-lap time</p></article>
+        <article class="metric"><span class="label">Pace gap</span><strong id="kpi-gap-val">—</strong><p>Rival minus baseline, s/lap</p></article>
+        <article class="metric"><span class="label">Comparable laps</span><strong id="kpi-laps-val">—</strong><p>Eligible laps by team</p></article>
       </div>
       <div class="grid">
         <article class="card">
-          <div class="card-head"><div><h2>Race pace by lap</h2><p>Team median across selected drivers</p></div><div class="legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div>
-          <div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Clean laps will appear here</span></div><span class="unit x-label">Race lap</span></div>
+          <div class="card-head"><div><h2>Race pace by lap</h2><p>Team median across selected drivers</p></div><div class="legend" id="briefing-legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div>
+          <div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot" id="plot-pace-lap"><span class="empty">Clean laps will appear here</span></div><span class="unit x-label">Race lap</span></div>
           <p class="note">Green-flag laps with valid timing. Pit laps and the opening lap are excluded.</p>
         </article>
         <article class="card">
           <div class="card-head"><div><h2>Stint &amp; pit timeline</h2><p>Compound bands and pit laps by driver</p></div></div>
           <div class="compounds"><span><b style="background:#fa827b"></b>Soft</span><span><b style="background:#ead06d"></b>Medium</span><span><b style="background:#e3e5e7"></b>Hard</span></div>
-          <div class="timeline">
+          <div class="timeline" id="stint-timeline">
             <div class="lane"><span class="baseline">Red Bull A</span><div class="track">—</div></div>
             <div class="lane"><span class="baseline">Red Bull B</span><div class="track">—</div></div>
             <div class="lane"><span class="rival">Ferrari A</span><div class="track">—</div></div>
             <div class="lane"><span class="rival">Ferrari B</span><div class="track">—</div></div>
           </div>
-          <p class="note">Observed stops will sit on the race-lap timeline.</p>
+          <p class="note">Observed stops sit on the race-lap timeline.</p>
         </article>
       </div>
-      <article class="card"><div class="card-head"><div><h2>Comparison summary</h2><p>Coverage and consistency for both rivals</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">Clean laps</th><th scope="col">Pace spread</th><th scope="col">Stints</th><th scope="col">Pit visits</th></tr></thead><tbody><tr><th scope="row" class="baseline">Red Bull</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row" class="rival">Ferrari</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></article>
+      <article class="card"><div class="card-head"><div><h2>Comparison summary</h2><p>Coverage and consistency for both rivals</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">Clean laps</th><th scope="col">Pace spread (IQR)</th><th scope="col">Stints</th><th scope="col">Pit visits</th></tr></thead><tbody id="summary-tbody"><tr><th scope="row" class="baseline">Red Bull</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row" class="rival">Ferrari</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></article>
     </section>
 
     <section id="competitors" aria-label="Competitors" hidden>
       <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Lap-time distribution</h2><p>Median and interquartile range by team or driver</p></div><div class="legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Comparable lap distributions</span></div><span class="unit x-label">Team or driver</span></div></article>
-        <article class="card"><div class="card-head"><div><h2>Sector splits</h2><p>Median sector time for each side</p></div></div><table><thead><tr><th scope="col">Sector</th><th scope="col">Red Bull</th><th scope="col">Ferrari</th></tr></thead><tbody><tr><th scope="row">S1</th><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td></tr></tbody></table></article>
+        <article class="card"><div class="card-head"><div><h2>Lap-time distribution</h2><p>Median and interquartile range by driver</p></div><div class="legend" id="comp-legend"><span class="baseline"><i></i>Red Bull</span><span class="rival"><i></i>Ferrari</span></div></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot" id="plot-dist"><span class="empty">Comparable lap distributions</span></div><span class="unit x-label">Driver</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Sector splits</h2><p>Median sector time for each side</p></div></div><table><thead><tr><th scope="col">Sector</th><th scope="col" id="sec-base-th">Red Bull</th><th scope="col" id="sec-rival-th">Ferrari</th><th scope="col">Gap</th></tr></thead><tbody id="sectors-tbody"><tr><th scope="row">S1</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td><td>—</td></tr></tbody></table></article>
       </div>
-      <article class="card"><div class="card-head"><div><h2>Contributing laps</h2><p>Inspect lap eligibility and exclusion reasons.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Lap</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Eligibility</th></tr></thead><tbody><tr><td colspan="5">Lap records will appear here.</td></tr></tbody></table></div></article>
+      <article class="card"><div class="card-head"><div><h2>Contributing laps</h2><p>Inspect lap eligibility and exclusion reasons (first 80 laps of selected teams).</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Lap</th><th scope="col">Lap time</th><th scope="col">Compound</th><th scope="col">Eligibility</th></tr></thead><tbody id="laps-tbody"><tr><td colspan="5">Lap records will appear here.</td></tr></tbody></table></div></article>
     </section>
 
     <section id="stints" aria-label="Stints and conditions" hidden>
       <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Pace by tire age</h2><p>Compare eligible laps within the selected compound.</p></div><div class="filter"><span class="label">Compound</span><strong>All</strong></div></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot"><span class="empty">Tire-age pace curves</span></div><span class="unit x-label">Tire age · laps</span></div></article>
-        <article class="card"><div class="card-head"><div><h2>Track conditions</h2><p>Track temperature and flag changes</p></div></div><div class="chart"><span class="unit y-label">Temperature · °C</span><div class="plot"><span class="empty">Weather and flag observations</span></div><span class="unit x-label">Session time</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Pace by tire age</h2><p>Compare eligible laps within the selected compound.</p></div><label class="filter"><span class="label">Compound</span><select id="compound-filter"><option value="ALL">All</option><option value="SOFT">Soft</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option></select></label></div><div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot" id="plot-tire-age"><span class="empty">Tire-age pace curves</span></div><span class="unit x-label">Tire age · laps</span></div></article>
+        <article class="card"><div class="card-head"><div><h2>Track conditions</h2><p>Track temperature and flag changes</p></div></div><div class="chart"><span class="unit y-label">Temperature · °C</span><div class="plot" id="plot-conditions"><span class="empty">Weather and flag observations</span></div><span class="unit x-label">Session time · min</span></div></article>
       </div>
-      <article class="card"><div class="card-head"><div><h2>Stint &amp; pit history</h2><p>Tire age at the start of each stint, pit-entry lap, and pit-lane elapsed time when available.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Compound</th><th scope="col">Stint laps</th><th scope="col">Starting age</th><th scope="col">Pit-entry lap</th><th scope="col">Pit-lane time</th></tr></thead><tbody><tr><td colspan="6">Stint and pit records will appear here.</td></tr></tbody></table></div></article>
+      <article class="card"><div class="card-head"><div><h2>Stint &amp; pit history</h2><p>Tire age at the start of each stint, pit-entry lap, and pit-lane elapsed time when available.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Compound</th><th scope="col">Stint laps</th><th scope="col">Starting age</th><th scope="col">Median / IQR</th><th scope="col">Pit-entry lap</th><th scope="col">Pit-lane time</th></tr></thead><tbody id="stint-history-tbody"><tr><td colspan="7">Stint and pit records will appear here.</td></tr></tbody></table></div></article>
     </section>
 
     <section id="strategy" aria-label="Strategy replay" hidden>
@@ -195,8 +202,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   </div>
 </main>
 </div>
+<script src="data/pilot_dashboard.js"></script>
 <script>
-// Circuit and race coverage from the local cache inventory. The preview has no race measurements.
+// Circuit and race coverage from the local cache inventory.
 const catalog = {
   "147": {"circuit":"Algarve International Circuit","editions":[{"id":"2021-05-02","event":"Portuguese Grand Prix","timing":true,"telemetry":true}]},
   "9": {"circuit":"Austin","editions":[{"id":"2025-10-19","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2024-10-20","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-22","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-23","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2021-10-24","event":"United States Grand Prix","timing":true,"telemetry":true}]},
@@ -237,8 +245,275 @@ const views = {
 const buttons = [...document.querySelectorAll('[data-view]')];
 const circuitSelect = document.getElementById('circuit');
 const editionSelect = document.getElementById('edition');
+const baselineSelect = document.getElementById('baseline');
+const rivalSelect = document.getElementById('rival');
+const compoundSelect = document.getElementById('compound-filter');
 const coverage = document.getElementById('coverage');
+const statusBadge = document.querySelector('.status');
 let activeView = 'briefing';
+
+const COMPOUND_COLORS = {SOFT: '#fa827b', MEDIUM: '#ead06d', HARD: '#e3e5e7', INTERMEDIATE: '#4ade80', WET: '#60a5fa'};
+
+function getServingSession() {
+  const store = window.F1_SERVING_DATA;
+  if (!store || !store.sessions) return null;
+  return store.sessions[`${circuitSelect.value}:${editionSelect.value}`] || null;
+}
+
+function fmtSec(val) {
+  return val == null ? '—' : `${val.toFixed(3)}s`;
+}
+
+function fmtGap(val) {
+  if (val == null) return '—';
+  const sign = val > 0 ? '+' : '';
+  return `${sign}${val.toFixed(3)}s`;
+}
+
+function syncTeamSelectors(sessionData) {
+  if (!sessionData) {
+    baselineSelect.replaceChildren(new Option('Red Bull', 'red_bull'));
+    rivalSelect.replaceChildren(new Option('Ferrari', 'ferrari'));
+    baselineSelect.disabled = true;
+    rivalSelect.disabled = true;
+    return;
+  }
+  const prevBase = baselineSelect.value || 'red_bull';
+  const prevRival = rivalSelect.value || 'ferrari';
+  const teams = Object.values(sessionData.teams).sort((a, b) => a.team_name.localeCompare(b.team_name));
+  baselineSelect.replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
+  rivalSelect.replaceChildren(...teams.map(t => new Option(t.team_name, t.team_id)));
+  baselineSelect.disabled = false;
+  rivalSelect.disabled = false;
+  baselineSelect.value = sessionData.teams[prevBase] ? prevBase : (sessionData.teams.red_bull ? 'red_bull' : teams[0].team_id);
+  rivalSelect.value = sessionData.teams[prevRival] ? prevRival : (sessionData.teams.ferrari ? 'ferrari' : (teams[1] || teams[0]).team_id);
+}
+
+function renderLineChart(container, seriesList, xKey, yKey, emptyMsg) {
+  const allPts = seriesList.flatMap(s => s.points);
+  if (!allPts.length) {
+    container.innerHTML = `<span class="empty">${emptyMsg}</span>`;
+    return;
+  }
+  const W = 560, H = 190, padL = 42, padR = 14, padT = 12, padB = 22;
+  const xs = allPts.map(p => p[xKey]);
+  const ys = allPts.map(p => p[yKey]);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs) === Math.min(...xs) ? Math.min(...xs) + 1 : Math.max(...xs);
+  const yMinRaw = Math.min(...ys), yMaxRaw = Math.max(...ys);
+  const yPad = Math.max(0.3, (yMaxRaw - yMinRaw) * 0.12);
+  const yMin = yMinRaw - yPad, yMax = yMaxRaw + yPad;
+  const sx = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+  const sy = y => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+  const yTicks = [0, 0.5, 1].map(f => {
+    const val = yMin + f * (yMax - yMin);
+    const y = sy(val).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#223354" stroke-dasharray="3 3"/><text x="${padL - 5}" y="${Number(y) + 3}" fill="#aab8d3" font-size="9" font-family="monospace" text-anchor="end">${val.toFixed(1)}</text>`;
+  }).join('');
+
+  const xTicks = [xMin, Math.round((xMin + xMax) / 2), xMax].map(v =>
+    `<text x="${sx(v).toFixed(1)}" y="${H - 5}" fill="#aab8d3" font-size="9" font-family="monospace" text-anchor="middle">${v}</text>`
+  ).join('');
+
+  const paths = seriesList.map(s => {
+    if (!s.points.length) return '';
+    const d = s.points.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${sx(p[xKey]).toFixed(1)},${sy(p[yKey]).toFixed(1)}`).join(' ');
+    const dots = s.points.length <= 35
+      ? s.points.map(p => `<circle cx="${sx(p[xKey]).toFixed(1)}" cy="${sy(p[yKey]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join('')
+      : '';
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>${dots}`;
+  }).join('');
+
+  container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${yTicks}${xTicks}${paths}</svg>`;
+}
+
+function renderDistChart(container, drivers, baseId, rivalId) {
+  const valid = drivers.filter(d => d.median_s != null);
+  if (!valid.length) {
+    container.innerHTML = '<span class="empty">Comparable lap distributions</span>';
+    return;
+  }
+  const W = 560, H = 190, padL = 42, padR = 14, padT = 14, padB = 26;
+  const yMin = Math.min(...valid.map(d => d.min_s)) - 0.3;
+  const yMax = Math.max(...valid.map(d => d.max_s)) + 0.3;
+  const sy = y => H - padB - ((y - yMin) / (yMax - yMin || 1)) * (H - padT - padB);
+  const step = (W - padL - padR) / valid.length;
+
+  const yTicks = [0, 0.5, 1].map(f => {
+    const val = yMin + f * (yMax - yMin);
+    const y = sy(val).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#223354" stroke-dasharray="3 3"/><text x="${padL - 5}" y="${Number(y) + 3}" fill="#aab8d3" font-size="9" font-family="monospace" text-anchor="end">${val.toFixed(1)}</text>`;
+  }).join('');
+
+  const boxes = valid.map((d, i) => {
+    const cx = padL + step * (i + 0.5);
+    const color = d.team_id === baseId ? '#ffd64b' : '#ff8c95';
+    const bw = Math.min(28, step * 0.48);
+    const yQ1 = sy(d.q1_s), yQ3 = sy(d.q3_s), yMed = sy(d.median_s), yMinP = sy(d.min_s), yMaxP = sy(d.max_s);
+    return `
+      <line x1="${cx}" y1="${yMaxP}" x2="${cx}" y2="${yMinP}" stroke="${color}" stroke-width="1.3" opacity="0.65"/>
+      <rect x="${cx - bw / 2}" y="${yQ3}" width="${bw}" height="${Math.max(2, yQ1 - yQ3)}" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="1.5" rx="2"/>
+      <line x1="${cx - bw / 2}" y1="${yMed}" x2="${cx + bw / 2}" y2="${yMed}" stroke="#ffffff" stroke-width="2"/>
+      <text x="${cx}" y="${H - 7}" fill="#aab8d3" font-size="10" font-family="monospace" text-anchor="middle">${d.driver_code}</text>
+    `;
+  }).join('');
+
+  container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${yTicks}${boxes}</svg>`;
+}
+
+function renderEmptyDashboard() {
+  statusBadge.textContent = 'PREVIEW · NO DATA';
+  document.getElementById('kpi-base-val').textContent = '—';
+  document.getElementById('kpi-rival-val').textContent = '—';
+  document.getElementById('kpi-gap-val').textContent = '—';
+  document.getElementById('kpi-laps-val').textContent = '—';
+  document.getElementById('plot-pace-lap').innerHTML = '<span class="empty">No Hadoop serving data for this edition yet</span>';
+  document.getElementById('plot-dist').innerHTML = '<span class="empty">Comparable lap distributions</span>';
+  document.getElementById('plot-tire-age').innerHTML = '<span class="empty">Tire-age pace curves</span>';
+  document.getElementById('plot-conditions').innerHTML = '<span class="empty">Weather and flag observations</span>';
+  document.getElementById('stint-timeline').innerHTML = '<div class="lane"><span class="baseline">Baseline</span><div class="track">—</div></div><div class="lane"><span class="rival">Rival</span><div class="track">—</div></div>';
+  document.getElementById('summary-tbody').innerHTML = '<tr><td colspan="5">No Hadoop serving data for this edition yet.</td></tr>';
+  document.getElementById('sectors-tbody').innerHTML = '<tr><th scope="row">S1</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td><td>—</td></tr>';
+  document.getElementById('laps-tbody').innerHTML = '<tr><td colspan="5">Lap records will appear here.</td></tr>';
+  document.getElementById('stint-history-tbody').innerHTML = '<tr><td colspan="7">Stint and pit records will appear here.</td></tr>';
+}
+
+function renderDashboard() {
+  const data = getServingSession();
+  syncTeamSelectors(data);
+  if (!data) {
+    renderEmptyDashboard();
+    return;
+  }
+
+  statusBadge.textContent = 'HADOOP SERVING · PILOT';
+  const baseId = baselineSelect.value;
+  const rivalId = rivalSelect.value;
+  const baseTeam = data.teams[baseId];
+  const rivalTeam = data.teams[rivalId];
+  const raceLaps = data.session.race_laps || 60;
+
+  // Legends & labels
+  document.getElementById('kpi-base-label').textContent = `${baseTeam.team_name} pace`;
+  document.getElementById('kpi-rival-label').textContent = `${rivalTeam.team_name} pace`;
+  const legendHtml = `<span class="baseline"><i></i>${baseTeam.team_name}</span><span class="rival"><i></i>${rivalTeam.team_name}</span>`;
+  document.getElementById('briefing-legend').innerHTML = legendHtml;
+  document.getElementById('comp-legend').innerHTML = legendHtml;
+  document.getElementById('sec-base-th').textContent = baseTeam.team_name;
+  document.getElementById('sec-rival-th').textContent = rivalTeam.team_name;
+
+  // KPIs
+  document.getElementById('kpi-base-val').textContent = fmtSec(baseTeam.median_s);
+  document.getElementById('kpi-rival-val').textContent = fmtSec(rivalTeam.median_s);
+  const gap = (baseTeam.median_s != null && rivalTeam.median_s != null) ? (rivalTeam.median_s - baseTeam.median_s) : null;
+  document.getElementById('kpi-gap-val').textContent = fmtGap(gap);
+  document.getElementById('kpi-laps-val').textContent = `${baseTeam.clean_laps} vs ${rivalTeam.clean_laps}`;
+
+  // Briefing: Race pace by lap
+  renderLineChart(
+    document.getElementById('plot-pace-lap'),
+    [
+      {color: '#ffd64b', points: data.team_pace_by_lap[baseId] || []},
+      {color: '#ff8c95', points: data.team_pace_by_lap[rivalId] || []},
+    ],
+    'lap', 'median_s', 'Clean laps will appear here'
+  );
+
+  // Briefing: Stint & pit timeline
+  const selectedDrivers = data.entrants.filter(e => e.team_id === baseId || e.team_id === rivalId);
+  document.getElementById('stint-timeline').innerHTML = selectedDrivers.map(ent => {
+    const cls = ent.team_id === baseId ? 'baseline' : 'rival';
+    const dStints = data.stints.filter(s => s.entrant_id === ent.entrant_id);
+    const dPits = data.pit_visits.filter(p => p.entrant_id === ent.entrant_id);
+    const segs = dStints.map(s => {
+      const left = ((s.start_lap - 1) / raceLaps) * 100;
+      const width = Math.max(2, ((s.end_lap - s.start_lap + 1) / raceLaps) * 100);
+      const bg = COMPOUND_COLORS[s.compound] || '#94a3b8';
+      const label = width > 10 ? (s.compound ? s.compound[0] : '?') : '';
+      return `<div class="stint-seg" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${bg}" title="Stint ${s.stint}: ${s.compound} (L${s.start_lap}-${s.end_lap}, median ${fmtSec(s.median_lap_time_s)})">${label}</div>`;
+    }).join('');
+    const marks = dPits.map(p => `<div class="pit-mark" style="left:${((p.entry_lap / raceLaps) * 100).toFixed(1)}%" title="Pit lap ${p.entry_lap} (${p.pit_lane_elapsed_s != null ? p.pit_lane_elapsed_s.toFixed(2) + 's' : 'unpaired'})"></div>`).join('');
+    return `<div class="lane"><span class="${cls}">${ent.driver_code} #${ent.driver_number}</span><div class="track">${segs}${marks}</div></div>`;
+  }).join('');
+
+  // Briefing: Comparison summary table
+  document.getElementById('summary-tbody').innerHTML = [
+    {t: baseTeam, cls: 'baseline'},
+    {t: rivalTeam, cls: 'rival'},
+  ].map(({t, cls}) => `
+    <tr>
+      <th scope="row" class="${cls}">${t.team_name}</th>
+      <td>${t.clean_laps}</td>
+      <td>${fmtSec(t.iqr_s)}</td>
+      <td>${t.stints}</td>
+      <td>${t.pit_visits}</td>
+    </tr>
+  `).join('');
+
+  // Competitors: Distribution box plot
+  const compDrivers = data.driver_distributions.filter(d => d.team_id === baseId || d.team_id === rivalId);
+  renderDistChart(document.getElementById('plot-dist'), compDrivers, baseId, rivalId);
+
+  // Competitors: Sector splits
+  document.getElementById('sectors-tbody').innerHTML = ['s1', 's2', 's3'].map((k, idx) => {
+    const b = baseTeam.sectors[k], r = rivalTeam.sectors[k];
+    const g = (b != null && r != null) ? (r - b) : null;
+    return `<tr><th scope="row">S${idx + 1}</th><td>${fmtSec(b)}</td><td>${fmtSec(r)}</td><td>${fmtGap(g)}</td></tr>`;
+  }).join('');
+
+  // Competitors: Contributing laps (first 80)
+  const teamLaps = data.laps.filter(l => l.team_id === baseId || l.team_id === rivalId).slice(0, 80);
+  document.getElementById('laps-tbody').innerHTML = teamLaps.map(l => `
+    <tr>
+      <td>${l.driver_code}</td>
+      <td>${l.lap}</td>
+      <td>${fmtSec(l.lap_time_s)}</td>
+      <td>${l.compound || '—'}</td>
+      <td>${l.clean ? '<span class="badge ok">CLEAN</span>' : `<span class="badge no">${(l.exclusions || []).join(', ') || 'EXCLUDED'}</span>`}</td>
+    </tr>
+  `).join('');
+
+  // Stints & Conditions: Pace by tire age
+  const compFilter = compoundSelect.value;
+  const ageSeries = [];
+  const compoundsToShow = compFilter === 'ALL' ? ['SOFT', 'MEDIUM', 'HARD'] : [compFilter];
+  for (const [tid, color] of [[baseId, '#ffd64b'], [rivalId, '#ff8c95']]) {
+    const curves = data.tire_age_curves[tid] || {};
+    for (const comp of compoundsToShow) {
+      if (curves[comp] && curves[comp].length) {
+        ageSeries.push({color, points: curves[comp]});
+      }
+    }
+  }
+  renderLineChart(document.getElementById('plot-tire-age'), ageSeries, 'age', 'median_s', 'No eligible laps for selected compound');
+
+  // Stints & Conditions: Track temperature
+  const weatherPts = data.weather.map(w => ({min: +(w.time_s / 60).toFixed(1), temp: w.track_temp_c}));
+  renderLineChart(document.getElementById('plot-conditions'), [{color: '#60a5fa', points: weatherPts}], 'min', 'temp', 'Weather and flag observations');
+
+  // Stints & Conditions: Stint & pit history table
+  const pitByEntrantLap = new Map();
+  for (const p of data.pit_visits) {
+    pitByEntrantLap.set(`${p.entrant_id}:${p.entry_lap}`, p);
+  }
+  const entMap = new Map(data.entrants.map(e => [e.entrant_id, e]));
+  const selStints = data.stints.filter(s => s.team_id === baseId || s.team_id === rivalId);
+  document.getElementById('stint-history-tbody').innerHTML = selStints.map(s => {
+    const ent = entMap.get(s.entrant_id);
+    const pit = pitByEntrantLap.get(`${s.entrant_id}:${s.end_lap}`);
+    return `
+      <tr>
+        <td>${ent ? ent.driver_code : s.driver_number}</td>
+        <td>${s.compound || '—'}</td>
+        <td>L${s.start_lap}–L${s.end_lap} (${s.eligible_lap_count}/${s.laps_completed})</td>
+        <td>${s.starting_tire_age_laps ?? '—'}</td>
+        <td>${fmtSec(s.median_lap_time_s)} / ${fmtSec(s.iqr_lap_time_s)}</td>
+        <td>${pit ? `L${pit.entry_lap}` : '—'}</td>
+        <td>${pit && pit.pit_lane_elapsed_s != null ? `${pit.pit_lane_elapsed_s.toFixed(3)}s` : '—'}</td>
+      </tr>
+    `;
+  }).join('');
+}
 
 function updateScope() {
   const edition = catalog[circuitSelect.value].editions.find(item => item.id === editionSelect.value);
@@ -254,6 +529,7 @@ function updateScope() {
     coverage.textContent = '';
   }
   coverage.hidden = !coverage.textContent;
+  renderDashboard();
 }
 
 function loadEditions(preferredYear) {
@@ -295,6 +571,9 @@ circuitSelect.value = '63';
 loadEditions('2024');
 circuitSelect.addEventListener('change', () => loadEditions(editionSelect.value.slice(0, 4)));
 editionSelect.addEventListener('change', updateScope);
+baselineSelect.addEventListener('change', renderDashboard);
+rivalSelect.addEventListener('change', renderDashboard);
+compoundSelect.addEventListener('change', renderDashboard);
 for (const button of buttons) button.addEventListener('click', () => showView(button.dataset.view));
 </script>
 </body>

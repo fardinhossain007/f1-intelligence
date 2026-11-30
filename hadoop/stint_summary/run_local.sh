@@ -15,3 +15,8 @@ cat "$ROOT_DIR"/data/pilot/laps/*.jsonl \
 python3 "$ROOT_DIR/hadoop/stint_summary/verify_pilot.py" \
   --output "$OUT_FILE" \
   --manifest "$ROOT_DIR/data/pilot/manifest.json"
+
+python3 "$ROOT_DIR/hadoop/export_dashboard_data.py" \
+  --stints "$OUT_FILE" \
+  --pilot-dir "$ROOT_DIR/data/pilot" \
+  --out-dir "$ROOT_DIR/dashboard/data"
