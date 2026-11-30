@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 .env
 /hadoop/out/
+/pig/tsv/
+/pig/out/
