@@ -6,3 +6,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .env
+/hadoop/out/
+/pig/tsv/
+/pig/out/
+/spark/out/

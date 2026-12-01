@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Hadoop Streaming mapper for lap pace, tire-age degradation, and sector splits.
+
+Reads normalized lap JSON Lines from stdin, filters to eligible clean laps,
+and emits 5-part tab-delimited keys:
+    <metric_type>\t<session_id>\t<team_id>\t<dim1>\t<dim2>\t<json_payload>
+"""
+
+import json
+import sys
+
+
+def emit(metric_type: str, session_id: str, team_id: str, dim1: str, dim2: str, payload: dict) -> None:
+    print(f"{metric_type}\t{session_id}\t{team_id}\t{dim1}\t{dim2}\t{json.dumps(payload, separators=(',', ':'))}")
+
+
+def main() -> None:
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        record = json.loads(line)
+        if not record.get("clean_lap") or record.get("lap_time_s") is None:
+            continue
+
+        session_id = record.get("session_id")
+        team_id = record.get("team_id")
+        lap_number = record.get("lap_number")
+        lap_time_s = record.get("lap_time_s")
+
+        if session_id is None or team_id is None:
+            continue
+
+        if lap_number is not None:
+            emit(
+                "lap_pace",
+                session_id,
+                team_id,
+                f"{int(lap_number):04d}",
+                "-",
+                {"lap": int(lap_number), "lap_time_s": lap_time_s},
+            )
+
+        compound = record.get("compound")
+        tire_age = record.get("tire_age_laps")
+        if compound and tire_age is not None:
+            emit(
+                "tire_age",
+                session_id,
+                team_id,
+                str(compound),
+                f"{int(tire_age):04d}",
+                {"compound": str(compound), "age": int(tire_age), "lap_time_s": lap_time_s},
+            )
+
+        emit(
+            "sector_split",
+            session_id,
+            team_id,
+            "-",
+            "-",
+            {
+                "s1": record.get("sector_1_s"),
+                "s2": record.get("sector_2_s"),
+                "s3": record.get("sector_3_s"),
+            },
+        )
+
+
+if __name__ == "__main__":
+    main()
