@@ -47,7 +47,7 @@ The exporter reads from the cache by default. Check `data/strategy_replay/covera
 
 The archive covers Formula 1 race sessions from 2018 until the start of the October 23–25, 2026 Austin weekend. The pipeline filters the calendar before opening any race session, explicitly excludes Austin 2026, and ignores all later dates. Historical Austin races are eligible. The Austin 2026 target can be defined separately with published pre-race metadata, such as circuit and scheduled distance.
 
-The output defaults to `data/hadoop_ready/`. Hadoop Streaming reads `laps/*.jsonl`. The side tables contain sessions, driver and team results, pit visits, conditions, and race-control messages. Car and position samples are stored separately in compressed Parquet, partitioned by season and session ID. Sample timestamps are in UTC with microsecond precision, and elapsed-time columns ending in `_us` use microseconds. Use Spark or Hive for Parquet. The two race-processing jobs take only the lap directory as input.
+The output defaults to `data/hadoop_ready/`. Hadoop Streaming reads `laps/*.jsonl`. The side tables contain sessions, driver and team results, pit visits, conditions, and race-control messages. Car and position samples are stored separately in compressed Parquet, partitioned by season and session ID. Sample timestamps are in UTC with microsecond precision, and elapsed-time columns ending in `_us` use microseconds. Use Spark to read the Parquet files. The two race-processing jobs take only the lap directory as input.
 
 `coverage.json` records the race calendar, exported counts, missing feeds, and paused requests. Completed races are checkpointed. The original two-race pilot and new archive have separate output directories.
 

@@ -22,6 +22,5 @@ The complete [Hadoop reducer outputs](hadoop/results/README.md) are bundled as c
 - [Hadoop](hadoop/README.md) · Run the race and weekend jobs locally or on the VM.
 - [Strategy modeling](spark/README.md) · Train, backtest, and build the next-race forecast.
 - [Dashboard](dashboard/README.md) · Refresh the full race archive and generate telemetry overlays.
-- [Pig](pig/README.md) and [Hive](hive/README.md) · Coursework ETL and query examples.
 
 The full FastF1 cache, normalized archive, and telemetry bundles are generated locally. The bundled demo works without them.

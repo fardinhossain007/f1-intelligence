@@ -7,8 +7,6 @@ __pycache__/
 .venv/
 .env
 /hadoop/out/
-/pig/tsv/
-/pig/out/
 /spark/out/
 /data/strategy_replay/
 /data/hadoop_ready/
