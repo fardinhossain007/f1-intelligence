@@ -2,6 +2,8 @@
 
 Use `run_mapreduce.sh` for the bundled pilot, full race archive, and weekend sessions. The same Python mapper and reducer files run locally or with Hadoop Streaming.
 
+The [submitted reducer outputs](results/README.md) include all 131 archived races and 98 Weekend Briefing sessions.
+
 ## Run the two-race pilot
 
 From the repository root, with Python 3 installed:

@@ -14,6 +14,8 @@ bash hadoop/run_mapreduce.sh local pilot data/pilot/laps hadoop/out/pilot
 
 The runner verifies stint and pace output against [the pilot manifest](data/pilot/manifest.json).
 
+The complete [Hadoop reducer outputs](hadoop/results/README.md) are bundled as compressed JSONL for grading and reuse.
+
 ## Rebuild the full project
 
 - [Data preparation](data/README.md) · Build the race archive, reproduce the pilot, or backfill OpenF1 from one race-data command.
