@@ -15,20 +15,20 @@ The pilot uses JSON Lines so Hadoop Streaming can read one lap per line. Upload 
 
 - All fields ending in `_s` are in seconds. Session-relative timestamps use `session_clock_origin_utc` from the session record. Fields ending in `_utc` are ISO 8601 timestamps with a UTC offset.
 - Pit-lane elapsed time is exit minus entry. For strategy, estimate the time lost relative to staying on track separately.
-- The exporter reads telemetry to recover the FastF1 clock origin. The package carries lap and timing records only.
+- The exporter reads telemetry to recover the FastF1 clock origin. The pilot package contains lap and timing records. Use the archive mode to export telemetry.
 
 ## Reproduce on the Mac
 
-Use Python 3.12 and FastF1 3.7.0, the tested combination for these cached sessions. From the project directory:
+Use Python 3.12 and the pinned dependencies. From the project directory:
 
 ```sh
 pilot_tmp=$(mktemp -d)
 python3.12 -m venv "$pilot_tmp/venv"
-"$pilot_tmp/venv/bin/pip" install fastf1==3.7.0 pandas==2.3.3
+"$pilot_tmp/venv/bin/pip" install -r data/requirements-hadoop.txt
 mkdir -p "$pilot_tmp/cache/2024"
 cp -c f1_cache/fastf1_http_cache.sqlite "$pilot_tmp/cache/"
 cp -R f1_cache/2024/2024-03-02_Bahrain_Grand_Prix f1_cache/2024/2024-03-24_Australian_Grand_Prix "$pilot_tmp/cache/2024/"
-"$pilot_tmp/venv/bin/python" data/export_pilot.py --cache "$pilot_tmp/cache"
+"$pilot_tmp/venv/bin/python" data/prepare_hadoop.py --pilot --cache "$pilot_tmp/cache" --output "$pilot_tmp/pilot"
 ```
 
 ## Export race history for Strategy Replay
@@ -36,12 +36,12 @@ cp -R f1_cache/2024/2024-03-02_Bahrain_Grand_Prix f1_cache/2024/2024-03-24_Austr
 With FastF1 and pandas installed as above, run from the project directory:
 
 ```sh
-python data/export_seasons.py --cache f1_cache --seasons 2022 2023 2024 2025 \
+python data/prepare_hadoop.py --cache f1_cache --years 2022 2023 2024 2025 \
   --events "Bahrain Grand Prix" "Australian Grand Prix" \
   --output data/strategy_replay
 ```
 
-The exporter reads from the cache by default. Check `data/strategy_replay/summary.json` for eight sessions. Use 2022–2024 as historical evidence and reserve each 2025 edition for evaluation. The same tables carry both sets of records, and the strategy code needs to enforce the cutoff when selecting model inputs.
+The exporter reads from the cache by default. Check `data/strategy_replay/coverage.json` for eight sessions. Use 2022–2024 as historical evidence and reserve each 2025 edition for evaluation. The same tables carry both sets of records, and the strategy code needs to enforce the cutoff when selecting model inputs.
 
 ## Full Hadoop archive and Austin 2026 cutoff
 
@@ -51,7 +51,7 @@ The output defaults to `data/hadoop_ready/`. Hadoop Streaming reads `laps/*.json
 
 `coverage.json` records the race calendar, exported counts, missing feeds, and paused requests. Completed races are checkpointed. The original two-race pilot and new archive have separate output directories.
 
-The cached baseline is staged on the Ubuntu VM under `~/f1-hadoop-lab/hadoop_ready/` and in HDFS at `/f1/archive/pre-austin-2026/`. The expanded OpenF1 archive is in HDFS at `/f1/archive/pre-austin-2026-openf1/`. Pass its `laps/` subdirectory to Hadoop Streaming to use the expanded dataset. The existing pilot scripts still target the pilot inputs.
+The cached baseline is staged on the Ubuntu VM under `~/f1-hadoop-lab/hadoop_ready/` and in HDFS at `/f1/archive/pre-austin-2026/`. The expanded OpenF1 archive is in HDFS at `/f1/archive/pre-austin-2026-openf1/`. Pass its `laps/` subdirectory to Hadoop Streaming to use the expanded dataset. The chapter on Hadoop shows the separate pilot and full archive commands.
 
 ### Prepare from the cache
 
@@ -79,12 +79,10 @@ FastF1 requires an active F1TV subscription for its archive. Sign in directly in
 Use the calendar inventory in `data/hadoop_ready/coverage.json` to find missing or partial races. OpenF1 offers free historical data from 2023. Both download phases use the same lock and cache, space requests by at least 2.3 seconds, and honor `Retry-After`. Run again to resume from the cached responses. [OpenF1 coverage and limits](https://openf1.org/#access)
 
 ```sh
-.venv/fastf1-online/bin/python data/openf1_download.py --phase core
-.venv/fastf1-online/bin/python data/fill_openf1.py
-.venv/fastf1-online/bin/python data/openf1_download.py --phase telemetry
-.venv/fastf1-online/bin/python data/fill_openf1.py
+.venv/fastf1-online/bin/python data/prepare_hadoop.py --openf1 core
+.venv/fastf1-online/bin/python data/prepare_hadoop.py --openf1 telemetry
 ```
 
-The first import writes entrant and lap records used to scope telemetry requests. Telemetry is downloaded in driver batches from 15 minutes before the scheduled start to five minutes after the last recorded lap. OpenF1 race round numbers come from the approved calendar. The 2026 session lookup applies the Austin cutoff at the API and validates the approved race dates.
+Each stage imports what it downloads. Use `--openf1 import` to re-import without network requests. The core stage writes entrant and lap records used to scope telemetry requests. Telemetry is downloaded in driver batches from 15 minutes before the scheduled start to five minutes after the last recorded lap. OpenF1 race round numbers come from the approved calendar. The 2026 session lookup applies the Austin cutoff at the API and validates the approved race dates.
 
 The importer preserves existing FastF1 laps when supplementing missing feeds. For new OpenF1 laps, eligibility uses positive, consistent sector times, pit-lap matching, and flags reconstructed from race-control messages. OpenF1's approximate lap start timestamps and derived eligibility are labeled. Pit lane duration is separate from stationary stop time. Reported pit lap numbers are retained for review alongside matches inferred from the driver's out-lap and the pit-event timestamp. [OpenF1 API fields](https://openf1.org/docs/)

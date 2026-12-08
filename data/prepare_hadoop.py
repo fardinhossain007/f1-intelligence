@@ -2,10 +2,12 @@
 """Prepare a resumable, cutoff-safe FastF1 race archive for Hadoop."""
 
 import argparse
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+from statistics import median
 from tempfile import TemporaryDirectory
 from time import sleep, time
 from unittest.mock import patch
@@ -26,15 +29,167 @@ except ImportError:  # FastF1 3.7
 import pandas as pd
 import requests
 
-from export_pilot import export_laps, optional, pit_visits, seconds, utc, write_jsonl
-
-
 FIRST_SEASON = 2018
 LAST_SEASON = 2026
 AUSTIN_WEEKEND = date(2026, 10, 23)
 TABLES = ("sessions", "entrants", "pit_visits", "conditions", "race_control")
 FEEDS = ("weather", "track_status", "race_control", "car", "position")
 EXPORT_VERSION = 2
+COMPOUNDS = {"SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"}
+PILOT_EVENTS = (
+    ("2024-r01-race", "Bahrain Grand Prix", "sakhir", "Bahrain · Sakhir"),
+    ("2024-r03-race", "Australian Grand Prix", "albert-park", "Melbourne · Albert Park"),
+)
+
+
+
+def optional(value, convert=lambda value: value):
+    return None if pd.isna(value) or value == "" else convert(value)
+
+
+def seconds(value):
+    if pd.isna(value):
+        return None
+    return pd.Timedelta(value).total_seconds()
+
+
+def utc(value):
+    return optional(value, lambda time: pd.Timestamp(time).tz_localize("UTC").isoformat())
+
+
+def export_laps(session, session_id, entrants):
+    rows = []
+    for source in session.laps.itertuples(index=False):
+        driver_number = str(source.DriverNumber)
+        entrant = entrants[driver_number]
+        lap = {
+            "session_id": session_id,
+            "entrant_id": entrant["entrant_id"],
+            "driver_number": driver_number,
+            "team_id": entrant["team_id"],
+            "lap_number": int(source.LapNumber),
+            "lap_start_utc": utc(source.LapStartDate),
+            "lap_start_s": seconds(source.LapStartTime),
+            "lap_end_s": seconds(source.Time),
+            "lap_time_s": seconds(source.LapTime),
+            "sector_1_s": seconds(source.Sector1Time),
+            "sector_2_s": seconds(source.Sector2Time),
+            "sector_3_s": seconds(source.Sector3Time),
+            "stint": optional(source.Stint, int),
+            "compound": source.Compound if source.Compound in COMPOUNDS else None,
+            "tire_age_laps": optional(source.TyreLife, int),
+            "fresh_tire": optional(source.FreshTyre, bool),
+            "track_status": optional(source.TrackStatus),
+            "pit_in_s": seconds(source.PitInTime),
+            "pit_out_s": seconds(source.PitOutTime),
+            "is_accurate": optional(source.IsAccurate, bool),
+            "deleted": optional(source.Deleted, bool),
+            "deleted_reason": optional(source.DeletedReason),
+            "fastf1_generated": optional(source.FastF1Generated, bool),
+        }
+        checks = {
+            "invalid_lap_time": lap["lap_time_s"] is None or lap["lap_time_s"] <= 0,
+            "inaccurate": lap["is_accurate"] is not True,
+            "deleted": lap["deleted"] is True,
+            "opening_lap": lap["lap_number"] == 1,
+            "pit_lap": lap["pit_in_s"] is not None or lap["pit_out_s"] is not None,
+            "track_status_not_all_green": lap["track_status"] != "1",
+            "generated": lap["fastf1_generated"] is True,
+        }
+        lap["exclusion_reasons"] = [reason for reason, failed in checks.items() if failed]
+        lap["clean_lap"] = not lap["exclusion_reasons"]
+        rows.append(lap)
+    keys = {(lap["entrant_id"], lap["lap_number"]) for lap in rows}
+    if not rows or len(keys) != len(rows):
+        raise ValueError(f"Missing or duplicate lap records in {session_id}")
+    return rows
+
+
+def pit_visits(laps):
+    """Pair each timed race pit entry with its next plausible exit for that driver."""
+    by_driver = defaultdict(list)
+    for lap in laps:
+        by_driver[lap["entrant_id"]].append(lap)
+
+    visits = []
+    for driver_laps in by_driver.values():
+        entries = sorted((lap for lap in driver_laps if lap["pit_in_s"] is not None),
+                         key=lambda lap: lap["pit_in_s"])
+        exits = [lap for lap in driver_laps if lap["pit_out_s"] is not None]
+        for index, entry in enumerate(entries):
+            next_entry_time = entries[index + 1]["pit_in_s"] if index + 1 < len(entries) else float("inf")
+            candidates = [
+                lap for lap in exits
+                if entry["pit_in_s"] < lap["pit_out_s"] < next_entry_time
+                and entry["lap_number"] <= lap["lap_number"] <= entry["lap_number"] + 1
+            ]
+            exit_lap = min(candidates, key=lambda lap: lap["pit_out_s"], default=None)
+            exit_time = exit_lap["pit_out_s"] if exit_lap else None
+            visits.append({
+                "session_id": entry["session_id"],
+                "entrant_id": entry["entrant_id"],
+                "entry_lap": entry["lap_number"],
+                "entry_s": entry["pit_in_s"],
+                "exit_lap": exit_lap["lap_number"] if exit_lap else None,
+                "exit_s": exit_time,
+                "pit_lane_elapsed_s": round(exit_time - entry["pit_in_s"], 6) if exit_lap else None,
+                "compound_before": entry["compound"],
+                "compound_after": exit_lap["compound"] if exit_lap else None,
+                "entry_lap_track_status": entry["track_status"],
+                "exit_lap_track_status": exit_lap["track_status"] if exit_lap else None,
+                "pairing": "paired_by_timing" if exit_lap else "unpaired_entry",
+            })
+    return visits
+
+
+def measure(laps, entrants, visits, conditions):
+    clean = [lap for lap in laps if lap["clean_lap"]]
+    clean_stint = [
+        lap for lap in clean
+        if lap["driver_number"] == "16" and lap["stint"] == 2
+    ]
+    if not clean_stint:
+        raise ValueError("Missing clean laps for the Leclerc stint check")
+    example_pit = next(
+        visit for visit in visits
+        if visit["entrant_id"] == clean_stint[0]["entrant_id"] and visit["exit_s"] is not None
+    )
+    team_counts = Counter(lap["team_id"] for lap in clean)
+    return {
+        "entrants": len(entrants),
+        "teams": len({entrant["team_id"] for entrant in entrants}),
+        "laps": len(laps),
+        "clean_laps": len(clean),
+        "clean_laps_by_team": dict(sorted(team_counts.items())),
+        "clean_tire_age_rows": sum(
+            lap["compound"] is not None and lap["tire_age_laps"] is not None for lap in clean
+        ),
+        "stints": len({(lap["entrant_id"], lap["stint"]) for lap in laps if lap["stint"]}),
+        "missing_lap_time_rows": sum(lap["lap_time_s"] is None for lap in laps),
+        "missing_compound_rows": sum(lap["compound"] is None for lap in laps),
+        "missing_tire_age_rows": sum(lap["tire_age_laps"] is None for lap in laps),
+        "pit_entries": len(visits),
+        "paired_pit_visits": sum(visit["exit_s"] is not None for visit in visits),
+        "condition_rows": dict(Counter(row["kind"] for row in conditions)),
+        "spot_check_stint": {
+            "driver_number": "16",
+            "stint": 2,
+            "compound": clean_stint[0]["compound"],
+            "clean_laps": len(clean_stint),
+            "median_lap_time_s": median(lap["lap_time_s"] for lap in clean_stint),
+        },
+        "spot_check_pit_visit": example_pit,
+    }
+
+
+def write_jsonl(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
+    with path.open("rb") as handle:
+        checksum = hashlib.file_digest(handle, "sha256").hexdigest()
+    return {"rows": len(rows), "bytes": path.stat().st_size, "sha256": checksum}
 
 
 def publish_json(path, payload):
@@ -333,6 +488,35 @@ def assemble(output):
     return [json.loads(manifest.read_text()) for manifest in manifests]
 
 
+def export_pilot(cache, output):
+    """Rebuild the checked pilot using the same normalization as the archive."""
+    manifest = {"fastf1_version": fastf1.__version__, "sessions": {}, "files": {}}
+    tables = defaultdict(list)
+    with acquisition(cache, False, 10, 180):
+        for sid, event, circuit_id, circuit_name in PILOT_EVENTS:
+            session = fastf1.get_session(2024, event, "R")
+            session.load(telemetry=True, weather=True, messages=True)
+            race, _, _, _ = race_tables(session, sid, 2024, int(session.event["RoundNumber"]), event, session.date)
+            if (not race["sessions"][0]["session_clock_origin_utc"] or not race["pit_visits"]
+                    or {row["kind"] for row in race["conditions"]} != {"weather", "track_status"}):
+                raise ValueError(f"Incomplete timing, pit, or conditions data for {event}")
+            race["sessions"][0].update(circuit_id=circuit_id, circuit_name=circuit_name)
+            manifest["sessions"][sid] = measure(race["laps"], race["entrants"], race["pit_visits"], race["conditions"])
+            tables[f"laps/{sid}.jsonl"].extend(race["laps"])
+            for name in ("sessions", "entrants", "pit_visits", "conditions"):
+                tables[f"{name}.jsonl"].extend(race[name])
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output) as stage:
+        stage = Path(stage)
+        for relative, rows in tables.items():
+            manifest["files"][relative] = write_jsonl(stage / relative, rows)
+        publish_json(stage / "manifest.json", manifest)
+        for relative in [*tables, "manifest.json"]:
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (stage / relative).replace(target)
+
+
 def has_auth():
     result = subprocess.run(
         [sys.executable, "-m", "fastf1", "auth", "f1tv", "--status"],
@@ -350,6 +534,7 @@ def prepare(args):
     checkpoints = args.output / ".races"
     checkpoints.mkdir(exist_ok=True)
     records, errors = [], {}
+    events = {name.casefold() for name in (getattr(args, "events", None) or [])}
     pacer = None
     with (args.output / ".prepare.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -366,6 +551,8 @@ def prepare(args):
                     if pacer and pacer.paused:
                         break
                     round_no, event_name = int(event["RoundNumber"]), str(event["EventName"])
+                    if events and event_name.casefold() not in events:
+                        continue
                     date_utc = event.get_session_date("Race", utc=True)
                     if not eligible_race(season, event_name, str(event["Location"]),
                                          date_utc.date() if not pd.isna(date_utc) else None):
@@ -419,9 +606,12 @@ def prepare(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path("f1_cache"))
-    parser.add_argument("--output", type=Path, default=Path("data/hadoop_ready"))
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--years", nargs="+", type=int, default=list(range(FIRST_SEASON, LAST_SEASON + 1)))
+    parser.add_argument("--events", nargs="+", help="Exact Grand Prix names to export into a separate archive.")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pilot", action="store_true", help="Rebuild the two-race offline pilot and its manifest.")
+    mode.add_argument("--openf1", choices=("core", "telemetry", "import"), help="Backfill the archive or re-import cached OpenF1 responses.")
     mode.add_argument("--plan", action="store_true", help="Fetch public schedules only; inventory session availability.")
     mode.add_argument("--fetch-missing", action="store_true", help="Download missing sessions and repair partial feeds.")
     parser.add_argument("--min-interval", type=float, default=10, help="Seconds between uncached HTTP requests (minimum 10).")
@@ -433,5 +623,20 @@ if __name__ == "__main__":
         parser.error(f"Select seasons in {FIRST_SEASON}–{LAST_SEASON}.")
     args.years = sorted(set(args.years))
     args.cache = args.cache.resolve()
-    args.output = args.output.resolve()
-    sys.exit(prepare(args))
+    if args.events and (args.output is None or args.pilot or args.openf1):
+        parser.error("--events requires a separate archive --output and FastF1 mode")
+    args.output = (args.output or Path("data/pilot" if args.pilot else "data/hadoop_ready")).resolve()
+    if args.events:
+        requested = {event.casefold() for event in args.events}
+        existing = {json.loads(path.read_text())["event_name"].casefold() for path in published_races(args.output)}
+        if existing - requested:
+            parser.error("Use a separate --output directory when changing the event selection.")
+    if args.pilot:
+        export_pilot(args.cache, args.output)
+    elif args.openf1:
+        from fill_openf1 import fill
+        from openf1_download import download
+        failed = args.openf1 != "import" and download(args.output, args.openf1)
+        sys.exit(fill(args.output) or failed)
+    else:
+        sys.exit(prepare(args))

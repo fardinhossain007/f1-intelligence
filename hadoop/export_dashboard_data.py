@@ -2,7 +2,6 @@
 """Build compact dashboard serving files from Hadoop stint_summary + pilot tables.
 
 Writes:
-  - dashboard/data/pilot_dashboard.json
   - dashboard/data/pilot_dashboard.js  (for zero-server file:// preview support)
 """
 
@@ -49,11 +48,11 @@ def percentile_linear(sorted_values: list[float], p: float) -> float:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description="Export dashboard serving JSON/JS from Hadoop output.")
+    parser = argparse.ArgumentParser(description="Export dashboard JavaScript from Hadoop output.")
     parser.add_argument(
         "--stints",
         type=Path,
-        default=repo_root / "hadoop/out/stint_summary_hadoop",
+        default=repo_root / "hadoop/out/pilot/stints.jsonl",
         help="Path to Hadoop stint_summary output directory or file.",
     )
     parser.add_argument(
@@ -83,26 +82,8 @@ def main() -> int:
     parser.add_argument("--bundle-name", choices=("pilot_dashboard", "archive_dashboard"), default="pilot_dashboard")
     args = parser.parse_args()
 
-    stint_path = args.stints
-    if not stint_path.exists():
-        fallback = repo_root / "hadoop/out/stint_summary/part-00000.jsonl"
-        if fallback.exists():
-            stint_path = fallback
-        else:
-            raise FileNotFoundError(f"Could not find stint summary output at {args.stints} or {fallback}")
-
-    pace_path = args.pace
-    if pace_path is None:
-        for candidate in [
-            repo_root / "hadoop/out/pace_analysis_hadoop",
-            repo_root / "hadoop/out/pace_analysis/part-00000.jsonl",
-        ]:
-            if candidate.exists():
-                pace_path = candidate
-                break
-
-    stints = load_stints(stint_path)
-    pace_rows = load_stints(pace_path) if pace_path and pace_path.exists() else []
+    stints = load_stints(args.stints)
+    pace_rows = load_stints(args.pace) if args.pace else []
     strategy_sessions: dict[str, dict] = {}
     forecast_targets = []
     for path in args.strategy or [repo_root / "spark/out/strategy_replay.json"]:
@@ -148,7 +129,8 @@ def main() -> int:
 
     pace_by_session: dict[str, list[dict]] = defaultdict(list)
     for row in pace_rows:
-        pace_by_session[row["session_id"]].append(row)
+        if row["metric_type"] in {"lap_pace", "tire_age", "sector_split"}:
+            pace_by_session[row["session_id"]].append(row)
 
     payload_sessions: dict[str, dict] = {}
     for sess in sessions:
@@ -342,15 +324,13 @@ def main() -> int:
         },
     }
 
-    json_path = args.out_dir / f"{args.bundle_name}.json"
     js_path = args.out_dir / f"{args.bundle_name}.js"
     json_text = json.dumps(bundle, separators=(",", ":"))
-    json_path.write_text(json_text, encoding="utf-8")
     js_path.write_text(f"window.F1_SERVING_DATA = {json_text};\n", encoding="utf-8")
 
     print(
-        f"Exported {len(payload_sessions)} session(s) from {stint_path} -> "
-        f"{json_path} ({len(json_text) // 1024} KB)"
+        f"Exported {len(payload_sessions)} session(s) from {args.stints} -> "
+        f"{js_path} ({len(json_text) // 1024} KB)"
     )
     return 0
 

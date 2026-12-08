@@ -12,7 +12,7 @@ The strategy pipeline uses the lap counts when centering pace, fitting the model
 Use the Hadoop outputs from the VM, or run `scripts/refresh_archive_dashboard.sh` to execute the same mappers and reducers locally. The VM command takes a new HDFS output directory:
 
 ```sh
-bash hadoop/run_archive_strategy.sh /f1/archive/pre-austin-2026-openf1/laps /f1/out/archive-strategy-20261207
+bash hadoop/run_mapreduce.sh hdfs races /f1/archive/pre-austin-2026-openf1/laps /f1/out/archive-strategy
 ```
 
 After downloading and merging each reducer’s part files, build the dashboard forecast:

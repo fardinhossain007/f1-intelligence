@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Normalize OpenF1 gap fills into the existing Hadoop archive."""
 
-import argparse
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -413,10 +412,3 @@ def fill(archive):
         publish_json(archive / "coverage.json", report)
         print(f"{len(indexed)} races; {sum(row['laps'] for row in indexed.values()):,} laps", flush=True)
     return bool(failures)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=Path("data/hadoop_ready"))
-    args = parser.parse_args()
-    raise SystemExit(fill(args.archive))

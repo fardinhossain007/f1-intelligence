@@ -10,6 +10,7 @@ from pathlib import Path
 from statistics import median
 
 from fill_openf1 import control_records, team_key
+from openf1_download import OpenF1
 from prepare_hadoop import AUSTIN_WEEKEND, write_jsonl
 
 
@@ -30,6 +31,47 @@ def start(value):
 
 def positive(value):
     return isinstance(value, (int, float)) and isfinite(value) and value > 0
+
+
+def fetch_sprint_feed(api, cache, endpoint, keys):
+    path = cache / endpoint / ("-".join(map(str, keys)) + ".json")
+    api.get(endpoint, {"session_key": keys}, path)
+    rows = json.loads(path.read_text())
+    found = {row["session_key"] for row in rows}
+    if not found.issubset(keys):
+        raise ValueError(f"Unexpected session in {endpoint}")
+    if len(keys) > 1:
+        for key in set(keys) - found:
+            rows.extend(fetch_sprint_feed(api, cache, endpoint, [key]))
+    return rows
+
+
+def fill_sprints(source, output):
+    weekends = {row["meeting_key"]: row for row in read_rows(source / "sessions.jsonl")}
+    selected = {}
+    for path in sorted((source / ".openf1").glob("catalog-*.json")):
+        catalog = json.loads(path.read_text())
+        for row in catalog:
+            if row["session_name"] != "Sprint" or row.get("is_cancelled") or row["meeting_key"] not in weekends:
+                continue
+            weekend = weekends[row["meeting_key"]]
+            if datetime.fromisoformat(row["date_end"]).date() >= AUSTIN_WEEKEND:
+                raise ValueError("Sprint crosses the Austin 2026 cutoff")
+            selected[row["session_key"]] = {
+                **row, "archive_race_id": weekend["archive_race_id"], "event_name": weekend["event_name"],
+                "source": "OpenF1",
+            }
+    cache = output / ".openf1"
+    cache.mkdir(parents=True, exist_ok=True)
+    api = OpenF1(cache)
+    for endpoint in ("laps", "drivers", "session_result", "stints", "race_control"):
+        keys = sorted(selected)
+        rows = []
+        for offset in range(0, len(keys), 3):
+            rows.extend(fetch_sprint_feed(api, cache, endpoint, keys[offset:offset + 3]))
+        write_jsonl(output / f"{endpoint}.jsonl", rows)
+        print(f"{endpoint}: {len(rows)} rows for sprint races", flush=True)
+    write_jsonl(output / "sessions.jsonl", list(selected.values()))
 
 
 def normalize_laps(session, source_laps, stints, drivers, messages):
@@ -159,5 +201,9 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, action="append", required=True)
     parser.add_argument("--observed-source", type=Path, action="append", default=[], help="Additional observed Weekend Briefing feeds, separate from the forecast archive.")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--sprints-cache", type=Path, help="Download or reuse sprint feeds for the first source.")
     args = parser.parse_args()
+    if args.sprints_cache:
+        fill_sprints(args.source[0], args.sprints_cache)
+        args.source.append(args.sprints_cache)
     run(args.archive, args.source, args.output, args.observed_source)

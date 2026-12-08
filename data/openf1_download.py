@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Cache OpenF1 feeds for eligible gaps in the pre-Austin archive."""
 
-import argparse
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -212,11 +211,3 @@ def download(archive, phase):
         publish_json(root / f"{phase}-status.json",
                      {"errors": errors, "checked_at": datetime.now(timezone.utc).isoformat()})
     return bool(errors)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=Path("data/hadoop_ready"))
-    parser.add_argument("--phase", choices=("core", "telemetry"), required=True)
-    args = parser.parse_args()
-    raise SystemExit(download(args.archive, args.phase))

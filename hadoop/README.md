@@ -1,72 +1,55 @@
-# Hadoop MapReduce Pipeline
+# Hadoop MapReduce
 
-This directory contains the Hadoop Streaming jobs for `f1-intelligence`.
+Use `run_mapreduce.sh` for the bundled pilot, full race archive, and weekend sessions. The same Python mapper and reducer files run locally or with Hadoop Streaming.
 
-## 1. Stint Summary (`hadoop/stint_summary`)
+## Run the two-race pilot
 
-Groups normalized lap JSON Lines (`data/pilot/laps/*.jsonl`) by `(session_id, entrant_id, stint)` and computes per-stint metrics:
-
-- `laps_completed`, `eligible_lap_count` (`clean_lap == true`)
-- `median_lap_time_s`, `iqr_lap_time_s` (Q3 - Q1)
-- `start_lap`, `end_lap`, `compound`, `starting_tire_age_laps`, `max_tire_age_laps`
-- `exclusion_counts`
-
-### Run locally (macOS / Linux without Hadoop)
+From the repository root, with Python 3 installed:
 
 ```sh
-./hadoop/stint_summary/run_local.sh
+bash hadoop/run_mapreduce.sh local pilot data/pilot/laps hadoop/out/pilot
 ```
 
-### Run on Ubuntu VM with Hadoop 3.4.2
+Both outputs are verified against [the pilot manifest](../data/pilot/manifest.json). To export the two verified races into a standalone data directory:
 
 ```sh
-export HADOOP_HOME="$HOME/Downloads/hadoop-3.4.2"
-./hadoop/stint_summary/run_hadoop.sh
+python3 hadoop/export_dashboard_data.py \
+  --stints hadoop/out/pilot/stints.jsonl --pace hadoop/out/pilot/pace.jsonl \
+  --out-dir hadoop/out/pilot/dashboard
 ```
 
-Both runners verify the output against `data/pilot/manifest.json` and refresh `dashboard/data/`.
+## Run the archive on Hadoop
 
-## 2. Pace & Tire-Age Analysis (`hadoop/pace_analysis`)
-
-Filters clean laps and computes three aggregated metric tables in one Hadoop Streaming pass:
-
-- `lap_pace`: team median clean-lap time per race lap
-- `tire_age`: team median clean-lap time and sample count by `(compound, tire_age_laps)`
-- `sector_split`: team median Sector 1, 2, and 3 times (omitting nulls per sector)
-
-### Run locally
+Set `HADOOP_HOME` and select an HDFS configuration. The VM runner uses Hadoop's local MapReduce execution by default and reads and writes HDFS. Set `F1_MAPREDUCE_FRAMEWORK=yarn` for a configured YARN cluster. Pass a new output directory:
 
 ```sh
-./hadoop/pace_analysis/run_local.sh
+bash hadoop/run_mapreduce.sh hdfs races \
+  /f1/archive/pre-austin-2026-openf1/laps /f1/out/archive-strategy
 ```
 
-### Run on Ubuntu VM with Hadoop 3.4.2
+- `stint_summary` groups by race, driver, and stint. It records stint bounds, compound, median eligible pace, lap counts, and tire ages.
+- `pace_analysis` calculates team pace by lap, tire-age curves, and sector medians. The full archive also emits count-weighted strategy pace groups and lap-end times for rejoin estimates.
 
-```sh
-./hadoop/pace_analysis/run_hadoop.sh
-```
+The output subdirectories are named after each job. Download and merge their `part-*` files for the [strategy forecast](../spark/README.md). For the dashboard refresh on a Mac, see [the dashboard guide](../dashboard/README.md).
 
-## Weekend Briefing sessions
+## Run Weekend Briefing
 
-`data/prepare_weekend_briefing.py` takes the OpenF1 weekend download via `--source` and links each session to its archived race edition. Use `data/fill_weekend_sprints.py SOURCE OUTPUT` to supplement a download that has Sprint Qualifying with the Sprint race feeds for those same weekends, then pass the supplemental directory as another `--source`. Keep the existing Austin 2026 cutoff.
-
-Prepare the normalized input on the Mac:
+Normalize existing OpenF1 downloads. Repeat `--source` for additional pre-cutoff feeds. To fetch or reuse Sprint race feeds for the first source, pass `--sprints-cache DIR`. Pass later observed sessions through `--observed-source` to publish them separately from forecast inputs.
 
 ```sh
 .venv/fastf1-online/bin/python data/prepare_weekend_briefing.py \
   --source "$HOME/Downloads/F1 Strategy Lab/weekend_data" \
-  --source hadoop/out/weekend-sprints --output hadoop/out/weekend-input
+  --source hadoop/out/weekend-sprints \
+  --observed-source "$HOME/Downloads/F1 Strategy Lab/practice_2026" \
+  --output hadoop/out/weekend-input
 ```
 
-On the VM, copy the three prepared JSONL files to HDFS and run the streaming job. The job groups all laps for each session and emits team and driver pace summaries. Sprint pace also uses the race-control flag timeline when available. Practice and qualifying pace uses the lap and sector timing checks and identifiable pit laps.
+Copy the prepared lap file into HDFS, then run:
 
 ```sh
-source "$HOME/f1-hadoop-lab/env.sh"
-bash "$F1_HADOOP_LAB/weekend-briefing/run_weekend_briefing.sh" \
-  /f1/archive/pre-austin-2026-weekend-briefing/laps.jsonl \
-  /f1/out/weekend-briefing-20261207-timed
+bash hadoop/run_mapreduce.sh hdfs weekend \
+  /f1/archive/weekend-briefing-observed-2026/laps.jsonl /f1/out/weekend-briefing
+hdfs dfs -getmerge /f1/out/weekend-briefing/weekend_briefing/part-* summary.jsonl
 ```
 
-Download the reducer part files as one JSONL file, then run `python3 hadoop/export_weekend_briefing.py --source hadoop/out/weekend-input --summaries PATH_TO_JSONL` on the Mac to regenerate the briefing data. Use a new HDFS output path when rerunning.
-
-Pass additional historical session downloads with `--observed-source`, for example `"$HOME/Downloads/F1 Strategy Lab/practice_2026"`. This merges duplicate practice sessions by OpenF1 session key, adds practice classifications and observed track temperature, and uses the download’s cached session catalog to link weekends missing from the race archive. Publish these sessions to Weekend Briefing separately from the pre-Austin forecast inputs.
+On the Mac, publish the merged summary with `python3 hadoop/export_weekend_briefing.py --source hadoop/out/weekend-input --summaries summary.jsonl`.

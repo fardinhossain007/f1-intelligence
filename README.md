@@ -2,15 +2,24 @@
 
 A Big Data Analytics coursework project for Formula 1 competitor analysis and pre-race strategy. The dashboard design supports selecting a circuit and race edition, comparing teams and drivers, and exploring pace, stints, and pit history.
 
-## Start here
+## Run the submission demo
 
-- [Dashboard preview](dashboard/preview.html) · Open locally to explore the bundled race pilot, Weekend Briefing sessions, and the Red Bull Austin 2026 forecast. See the [dashboard guide](dashboard/README.md) to build the full race archive and telemetry views.
-- [Dashboard and data design](dashboard/README.md) · Screen plan, metrics, and data contracts.
-- [Strategy Replay](spark/README.md) · Pre-race evidence cutoff, model assumptions, and run instructions.
-- [Two-race data pilot](data/README.md) · Offline FastF1 export for Bahrain and Melbourne 2024, with 2,127 normalized lap records and supporting tables.
+Open [dashboard/preview.html](dashboard/preview.html) locally. The repository ships the race pilot, Weekend Briefing data, and the Red Bull Austin 2026 pre-race forecast. For that forecast, open **Strategy → Austin → 2026 forecast**.
 
-## Hadoop handoff
+From the repository root, run the two MapReduce jobs on the included Bahrain and Melbourne 2024 lap records with Python 3:
 
-Clone this repository on Ubuntu. The first Hadoop Streaming job should read the two JSON Lines files in [`data/pilot/laps`](data/pilot/laps), group records by session, entrant, and stint, and calculate clean-lap summary statistics. Use the counts and reference results in the [pilot manifest](data/pilot/manifest.json) to verify the output. The companion tables provide race details, entrants, pit visits, and conditions.
+```sh
+bash hadoop/run_mapreduce.sh local pilot data/pilot/laps hadoop/out/pilot
+```
 
-The full FastF1 cache belongs in the local `f1_cache/` directory. The .gitignore excludes it, and the checked-in pilot provides the data needed for the first Hadoop run.
+The runner verifies stint and pace output against [the pilot manifest](data/pilot/manifest.json).
+
+## Rebuild the full project
+
+- [Data preparation](data/README.md) · Build the race archive, reproduce the pilot, or backfill OpenF1 from one race-data command.
+- [Hadoop](hadoop/README.md) · Run the race and weekend jobs locally or on the VM.
+- [Strategy modeling](spark/README.md) · Train, backtest, and build the next-race forecast.
+- [Dashboard](dashboard/README.md) · Refresh the full race archive and generate telemetry overlays.
+- [Pig](pig/README.md) and [Hive](hive/README.md) · Coursework ETL and query examples.
+
+The full FastF1 cache, normalized archive, and telemetry bundles are generated locally. The bundled demo works without them.
