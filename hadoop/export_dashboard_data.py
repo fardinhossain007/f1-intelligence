@@ -65,8 +65,8 @@ def main() -> int:
     parser.add_argument(
         "--strategy",
         type=Path,
-        default=repo_root / "spark/out/strategy_replay.json",
-        help="Optional path to Spark strategy_replay.json.",
+        action="append",
+        help="Optional path to a strategy replay report. Repeat for multiple seasons.",
     )
     parser.add_argument(
         "--pilot-dir",
@@ -80,6 +80,7 @@ def main() -> int:
         default=repo_root / "dashboard/data",
         help="Output directory for serving files.",
     )
+    parser.add_argument("--bundle-name", choices=("pilot_dashboard", "archive_dashboard"), default="pilot_dashboard")
     args = parser.parse_args()
 
     stint_path = args.stints
@@ -103,12 +104,21 @@ def main() -> int:
     stints = load_stints(stint_path)
     pace_rows = load_stints(pace_path) if pace_path and pace_path.exists() else []
     strategy_sessions: dict[str, dict] = {}
-    if args.strategy and args.strategy.exists():
-        strategy_sessions = json.loads(args.strategy.read_text(encoding="utf-8")).get("sessions", {})
+    forecast_targets = []
+    for path in args.strategy or [repo_root / "spark/out/strategy_replay.json"]:
+        if path.exists():
+            report = json.loads(path.read_text(encoding="utf-8"))
+            strategy_sessions.update(report.get("sessions", {}))
+            forecast_targets.extend(report.get("forecast_targets", []))
     sessions = load_jsonl(args.pilot_dir / "sessions.jsonl")
     entrants = load_jsonl(args.pilot_dir / "entrants.jsonl")
     pit_visits = load_jsonl(args.pilot_dir / "pit_visits.jsonl")
     conditions = load_jsonl(args.pilot_dir / "conditions.jsonl")
+    coverage_path = args.pilot_dir / "coverage.json"
+    feed_rows = {}
+    if coverage_path.is_file():
+        report = json.loads(coverage_path.read_text(encoding="utf-8"))
+        feed_rows = {race["session_id"]: race["feed_rows"] for race in report["sessions"]}
 
     laps: list[dict] = []
     for lap_file in sorted((args.pilot_dir / "laps").glob("*.jsonl")):
@@ -149,7 +159,9 @@ def main() -> int:
 
         sess_entrants = sorted(entrants_by_session[sid], key=lambda r: (r["team_id"], int(r["driver_number"])))
         sess_stints = sorted(stints_by_session[sid], key=lambda r: (r["team_id"], int(r["driver_number"]), r["stint"]))
-        sess_pits = sorted(pits_by_session[sid], key=lambda r: (r["entrant_id"], r["entry_lap"]))
+        sess_pits = sorted(pits_by_session[sid], key=lambda r: (
+            r["entrant_id"], r["entry_lap"] is None, r["entry_lap"] or 0
+        ))
         sess_laps = laps_by_session[sid]
 
         # Teams present in session
@@ -281,7 +293,7 @@ def main() -> int:
         track_status = [
             {
                 "time_s": round(c["time_s"], 1),
-                "status": c.get("status"),
+                "status": c.get("track_status"),
                 "message": c.get("message"),
             }
             for c in cond_by_session[sid]
@@ -314,14 +326,24 @@ def main() -> int:
             "weather": weather,
             "track_status": track_status,
             "laps": compact_laps,
+            "telemetry_available": all(feed_rows.get(sid, {}).get(feed, 0) > 0 for feed in ("car", "position")),
             "strategy": strategy_sessions.get(sid),
         }
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    bundle = {"source": "hadoop_stint_summary", "sessions": payload_sessions}
+    bundle = {
+        "source": "hadoop_stint_summary",
+        "sessions": payload_sessions,
+        "forecast_targets": {
+            f'{target["fastf1_circuit_key"]}:{target["scheduled_start_utc"][:10]}': {
+                "session": target, "strategy": strategy_sessions[target["session_id"]],
+            }
+            for target in forecast_targets if target["session_id"] in strategy_sessions
+        },
+    }
 
-    json_path = args.out_dir / "pilot_dashboard.json"
-    js_path = args.out_dir / "pilot_dashboard.js"
+    json_path = args.out_dir / f"{args.bundle_name}.json"
+    js_path = args.out_dir / f"{args.bundle_name}.js"
     json_text = json.dumps(bundle, separators=(",", ":"))
     json_path.write_text(json_text, encoding="utf-8")
     js_path.write_text(f"window.F1_SERVING_DATA = {json_text};\n", encoding="utf-8")

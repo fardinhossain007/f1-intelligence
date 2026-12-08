@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export full seasons from a local FastF1 cache into normalized JSONL tables."""
+"""Export seasons or selected Grands Prix from a FastF1 cache into JSONL."""
 
 import argparse
 from collections import defaultdict
@@ -12,19 +12,28 @@ import pandas as pd
 from export_pilot import export_conditions, export_laps, optional, pit_visits, seconds, utc, write_jsonl
 
 
-def export_seasons(cache: Path, seasons: list[int], output: Path, online: bool = False) -> None:
+def export_seasons(
+    cache: Path,
+    seasons: list[int],
+    output: Path,
+    online: bool = False,
+    events: list[str] | None = None,
+) -> None:
     fastf1.Cache.enable_cache(str(cache))
     if not online:
         fastf1.Cache.offline_mode(True)
 
     tables: defaultdict[str, list] = defaultdict(list)
     exported_sessions: list[str] = []
+    selected_events = {name.casefold() for name in events or []}
 
     for season in seasons:
         schedule = fastf1.get_event_schedule(season, include_testing=False)
         for event_row in schedule.itertuples(index=False):
             round_no = int(event_row.RoundNumber)
             event_name = str(event_row.EventName)
+            if selected_events and event_name.casefold() not in selected_events:
+                continue
             session_id = f"{season}-r{round_no:02d}-race"
             try:
                 session = fastf1.get_session(season, round_no, "R")
@@ -81,6 +90,8 @@ def export_seasons(cache: Path, seasons: list[int], output: Path, online: bool =
             except Exception as exc:
                 print(f"Skipping {session_id} ({event_name}): {exc}")
 
+    if not exported_sessions:
+        raise SystemExit("No race sessions exported. Check event names and cache coverage.")
     output.mkdir(parents=True, exist_ok=True)
     for relative, rows in tables.items():
         write_jsonl(output / relative, rows)
@@ -95,7 +106,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path("f1_cache"), help="FastF1 cache directory")
     parser.add_argument("--seasons", type=int, nargs="+", default=[2024], help="Seasons to export")
+    parser.add_argument("--events", nargs="+", help="Exact Grand Prix names to include")
     parser.add_argument("--output", type=Path, default=Path("data/seasons"), help="Output directory")
     parser.add_argument("--online", action="store_true", help="Allow FastF1 network fetch if not cached")
     args = parser.parse_args()
-    export_seasons(args.cache, args.seasons, args.output, online=args.online)
+    export_seasons(args.cache, args.seasons, args.output, online=args.online, events=args.events)

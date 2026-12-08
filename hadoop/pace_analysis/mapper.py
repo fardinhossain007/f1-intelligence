@@ -7,6 +7,8 @@ and emits 5-part tab-delimited keys:
 """
 
 import json
+from math import isfinite
+import os
 import sys
 
 
@@ -21,6 +23,15 @@ def main() -> None:
             continue
 
         record = json.loads(line)
+        strategy = os.environ.get("F1_STRATEGY_METRICS") == "1"
+        session_id = record.get("session_id")
+        lap_number = record.get("lap_number")
+        lap_end = record.get("lap_end_s")
+        if strategy and session_id and lap_number and lap_end is not None and isfinite(lap_end):
+            emit("strategy_rejoin", session_id, "-", f"{int(lap_number):04d}", "-", {
+                "lap": lap_number, "driver": record["driver_number"], "end_s": lap_end,
+                "clean": bool(record.get("clean_lap")),
+            })
         if not record.get("clean_lap") or record.get("lap_time_s") is None:
             continue
 
@@ -44,6 +55,11 @@ def main() -> None:
 
         compound = record.get("compound")
         tire_age = record.get("tire_age_laps")
+        if (strategy and lap_number and compound in {"SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"}
+                and tire_age and tire_age > 0 and isfinite(tire_age) and lap_time_s > 0 and isfinite(lap_time_s)):
+            bucket = (lap_number - 1) // 5
+            emit("strategy_pace", session_id, team_id, compound, f"{int(tire_age):03d}:{bucket:03d}",
+                 {"age": tire_age, "lap": lap_number, "lap_time_s": lap_time_s})
         if compound and tire_age is not None:
             emit(
                 "tire_age",

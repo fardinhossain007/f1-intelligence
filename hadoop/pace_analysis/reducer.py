@@ -9,6 +9,14 @@ import sys
 def finalize_group(key: tuple[str, str, str, str, str], rows: list[dict]) -> dict:
     metric_type, session_id, team_id, _dim1, _dim2 = key
 
+    if metric_type == "strategy_pace":
+        return {"metric_type": metric_type, "session_id": session_id, "team_id": team_id,
+                "compound": _dim1, "age": rows[0]["age"], "race_lap": sum(r["lap"] for r in rows) / len(rows),
+                "median_s": round(median(r["lap_time_s"] for r in rows), 4), "n": len(rows)}
+    if metric_type == "strategy_rejoin":
+        return {"metric_type": metric_type, "session_id": session_id, "lap": rows[0]["lap"],
+                "arrivals": [[r["driver"], r["end_s"], r["clean"]] for r in rows]}
+
     if metric_type == "lap_pace":
         times = [r["lap_time_s"] for r in rows]
         return {

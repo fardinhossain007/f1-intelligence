@@ -4,8 +4,9 @@ A Big Data Analytics coursework project for Formula 1 competitor analysis and pr
 
 ## Start here
 
-- [Dashboard preview](dashboard/preview.html) · Open locally in a browser to explore the five planned views.
+- [Dashboard preview](dashboard/preview.html) · Open locally to explore the bundled race pilot, Weekend Briefing sessions, and the Red Bull Austin 2026 forecast. See the [dashboard guide](dashboard/README.md) to build the full race archive and telemetry views.
 - [Dashboard and data design](dashboard/README.md) · Screen plan, metrics, and data contracts.
+- [Strategy Replay](spark/README.md) · Pre-race evidence cutoff, model assumptions, and run instructions.
 - [Two-race data pilot](data/README.md) · Offline FastF1 export for Bahrain and Melbourne 2024, with 2,127 normalized lap records and supporting tables.
 
 ## Hadoop handoff

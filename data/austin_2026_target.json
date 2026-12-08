@@ -1,0 +1,43 @@
+{
+  "session_id": "2026-r18-race",
+  "season": 2026,
+  "event_name": "United States Grand Prix",
+  "circuit_name": "Austin",
+  "fastf1_circuit_key": 9,
+  "scheduled_start_utc": "2026-10-25T20:00:00+00:00",
+  "forecast_cutoff_utc": "2026-10-23T00:00:00+00:00",
+  "race_laps": 56,
+  "schedule_source": "https://www.formula1.com/en/latest/article/formula-1-msc-cruises-united-states-grand-prix-2026.2u6li2pzNhPzL3TSYaagrm",
+  "weather": {
+    "issued_utc": "2026-10-21T11:03:00Z",
+    "surface": "Dry expected",
+    "rain_percent": 20,
+    "air_c": [19, 27],
+    "track_c": 50,
+    "source": "https://www.formula1.com/en/latest/article/what-is-the-weather-forecast-for-the-2026-united-states-grand-prix.ol8Mla3euA6b0oGK4Vneg"
+  },
+  "pit_loss": {
+    "issued_utc": "2026-10-22T08:42:00Z",
+    "seconds": 19.90,
+    "source": "https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-united-states-grand-prix.3yCUtnzlXLwOvhVtmsdVRK"
+  },
+  "tyres": {
+    "issued_utc": "2026-10-21T11:31:00Z",
+    "allocation": {"HARD": "C2", "MEDIUM": "C3", "SOFT": "C4"},
+    "source": "https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2026-united-states-grand-prix.44LKddYSbUJK1LxMAa6VLI"
+  },
+  "race_day_update": {
+    "cutoff_utc": "2026-10-25T19:30:00Z",
+    "grid": {
+      "issued_utc": "2026-10-25T19:06:00Z",
+      "positions": {"VER": 2, "HAD": 3},
+      "source": "https://www.formula1.com/en/latest/article/official-grid-who-starts-where-for-the-2026-united-states-grand-prix.3eD3xBDo1wI0V0VIWo2wMY"
+    }
+  },
+  "standings": {
+    "issued_utc": "2026-10-11T15:55:00Z",
+    "source": "https://www.fia.com/system/files/decision-document/2026_singapore_grand_prix_-_championship_points.pdf",
+    "order": ["ANT", "RUS", "HAM", "VER", "LEC", "NOR", "PIA", "HAD", "LAW", "GAS", "LIN", "COL",
+              "BEA", "HUL", "BOR", "OCO", "ALO", "SAI", "ALB", "TSU", "STR", "BOT", "PER"]
+  }
+}

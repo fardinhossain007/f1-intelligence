@@ -31,7 +31,6 @@ nav button[aria-current="page"] .icon{color:var(--accent)}
 main{min-width:0}
 header{min-height:60px;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#0d172b}
 .scope{color:var(--muted);font-size:13px}
-.status{color:var(--accent);font:11px var(--mono);border:1px solid #5b5137;background:#2a2731;padding:6px 9px;border-radius:5px;white-space:nowrap}
 .content{padding:28px 32px 42px;max-width:1460px;margin:auto}
 .heading{margin-bottom:22px;padding:13px 0 4px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--red) 0 64px,var(--accent) 64px 86px,#2b3b5c 86px 100%) 1}
 h1{font-size:clamp(30px,4vw,47px);line-height:1.07;letter-spacing:-.055em;margin:0 0 9px;font-weight:760}
@@ -82,13 +81,26 @@ th{color:var(--muted);font-weight:550}
 td{color:var(--text)}
 .scroll{overflow-x:auto}
 .stack{display:grid;gap:13px}
+.strategy-pair,.strategy-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.filters:has([data-comparison-filter][hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.strategy-plan+.strategy-plan,#strategy-evidence-content{margin-top:10px}
+@media(max-width:620px){.strategy-pair,.strategy-pickers{grid-template-columns:minmax(0,1fr)}}
+.telemetry-controls{margin-bottom:13px}
+.telemetry-selectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.telemetry-distance{display:grid;grid-template-columns:auto minmax(0,1fr) 6ch;align-items:center;gap:10px;margin-top:12px}
+.telemetry-distance input{width:100%;accent-color:var(--accent)}
+.telemetry-distance output{font-family:var(--mono);text-align:right}
+.telemetry-input{grid-template-rows:124px 20px}
+.telemetry-map{align-self:start}
+#telemetry-message{margin-top:8px}
+@media(max-width:620px){.telemetry-selectors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .footer-link{color:var(--accent);text-decoration-color:#917d39;text-underline-offset:3px}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:1030px){.shell{grid-template-columns:185px minmax(0,1fr)}.content,header{padding-left:20px;padding-right:20px}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
 @media(max-width:680px){.shell{display:block}aside{gap:9px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.team-mark{padding:4px 8px}.team-mark img{width:71px}.rail-note{display:none}nav{display:flex;grid-column:1/-1;overflow:auto;padding:3px 1px}nav button{white-space:nowrap;padding:7px 8px}.icon{display:none}.content,header{padding-left:12px;padding-right:12px}.content{padding-top:19px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.header-end{gap:7px}.marks{gap:4px;padding-left:7px}.marks .formula-mark{width:28px}.marks .fia-mark{width:23px}.status{font-size:9px;padding:4px}.scope{font-size:11px}}
+@media(max-width:480px){.header-end{gap:7px}.marks{gap:4px;padding-left:7px}.marks .formula-mark{width:28px}.marks .fia-mark{width:23px}.scope{font-size:11px}}
 </style>
 </head>
 <body>
@@ -100,16 +112,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     <button type="button" data-view="briefing" aria-current="page"><span class="icon" aria-hidden="true">▤</span>Weekend briefing</button>
     <button type="button" data-view="competitors"><span class="icon" aria-hidden="true">⇄</span>Competitors</button>
     <button type="button" data-view="stints"><span class="icon" aria-hidden="true">▰</span>Stints &amp; conditions</button>
-    <button type="button" data-view="strategy"><span class="icon" aria-hidden="true">◇</span>Strategy replay</button>
+    <button type="button" data-view="strategy"><span class="icon" aria-hidden="true">◇</span>Strategy</button>
     <button type="button" data-view="telemetry"><span class="icon" aria-hidden="true">⌁</span>Telemetry</button>
   </nav>
   <div class="rail-note"><a class="footer-link" href="README.md">Screen plan &amp; data fields</a></div>
 </aside>
 <main>
   <header>
-    <div class="scope">Bahrain Grand Prix / 2024 / Race</div>
+    <div class="scope">Loading race data</div>
     <div class="header-end">
-      <span class="status">COURSEWORK PREVIEW</span>
       <div class="marks" aria-label="Motorsport references">
         <a href="https://www.formula1.com/"><img class="formula-mark" src="assets/formula-1.svg" alt="Formula 1"></a>
         <a href="https://www.fia.com/"><img class="fia-mark" src="assets/fia.png" alt="FIA"></a>
@@ -123,16 +134,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     </div>
     <div class="filters" aria-label="Race and comparison selections">
       <label class="filter"><span class="label">Circuit</span><select id="circuit"></select></label>
-      <label class="filter"><span class="label">Race edition</span><select id="edition"></select></label>
-      <div class="filter"><span class="label">Session</span><strong>Race</strong></div>
-      <label class="filter"><span class="label">Baseline</span><select id="baseline" class="baseline"></select></label>
-      <label class="filter"><span class="label">Rival</span><select id="rival" class="rival"></select></label>
-      <div class="filter"><span class="label">Drivers</span><strong id="drivers-scope">All selected teams</strong></div>
+      <label class="filter"><span class="label" id="edition-label">Race edition</span><select id="edition"></select></label>
+      <label class="filter" id="briefing-session-filter"><span class="label">Session</span><select id="briefing-session"></select></label>
+      <label class="filter" data-comparison-filter><span class="label">Baseline</span><select id="baseline" class="baseline"></select></label>
+      <label class="filter" data-comparison-filter><span class="label">Rival</span><select id="rival" class="rival"></select></label>
+      <div class="filter" data-comparison-filter><span class="label">Drivers</span><strong id="drivers-scope">All selected teams</strong></div>
     </div>
 
     <p id="coverage" class="note" style="margin:0 0 12px" role="status" hidden></p>
 
     <section id="briefing" aria-label="Weekend briefing">
+      <div id="briefing-race">
       <div class="metrics">
         <article class="metric"><span class="label baseline" id="kpi-base-label">Red Bull pace</span><strong id="kpi-base-val">—</strong><p>Median clean-lap time</p></article>
         <article class="metric"><span class="label rival" id="kpi-rival-label">Ferrari pace</span><strong id="kpi-rival-val">—</strong><p>Median clean-lap time</p></article>
@@ -158,6 +170,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         </article>
       </div>
       <article class="card"><div class="card-head"><div><h2>Comparison summary</h2><p>Coverage and consistency for both rivals</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Team</th><th scope="col">Clean laps</th><th scope="col">Pace spread (IQR)</th><th scope="col">Stints</th><th scope="col">Pit visits</th></tr></thead><tbody id="summary-tbody"><tr><th scope="row" class="baseline">Red Bull</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row" class="rival">Ferrari</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></article>
+      </div>
+      <div id="briefing-weekend" class="stack" hidden>
+        <article class="card">
+          <div class="card-head"><div><h2>Session pace by lap</h2><p>Median eligible lap time for each team</p></div><div class="legend"><span class="baseline"><i></i><span id="weekend-base"></span></span><span class="rival"><i></i><span id="weekend-rival"></span></span></div></div>
+          <div class="chart"><span class="unit y-label">Lap time · s</span><div class="plot" id="weekend-pace"></div><span class="unit x-label">Driver lap number</span></div>
+          <p class="note">Uses consistent lap and sector times. Identifiable pit laps are excluded.</p>
+          <p class="note" id="weekend-weather" hidden></p>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Driver results</h2></div>
+          <div class="scroll"><table><thead><tr id="weekend-columns"></tr></thead><tbody id="weekend-drivers"></tbody></table></div>
+        </article>
+      </div>
     </section>
 
     <section id="competitors" aria-label="Competitors" hidden>
@@ -176,88 +201,155 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
       <article class="card"><div class="card-head"><div><h2>Stint &amp; pit history</h2><p>Tire age at the start of each stint, pit-entry lap, and pit-lane elapsed time when available.</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Driver</th><th scope="col">Compound</th><th scope="col">Stint laps</th><th scope="col">Starting age</th><th scope="col">Median / IQR</th><th scope="col">Pit-entry lap</th><th scope="col">Pit-lane time</th></tr></thead><tbody id="stint-history-tbody"><tr><td colspan="7">Stint and pit records will appear here.</td></tr></tbody></table></div></article>
     </section>
 
-    <section id="strategy" aria-label="Strategy replay" hidden>
-      <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Ranked tire plans</h2><p>Green-flag dry race scenarios (Spark degradation model)</p></div></div><div class="scroll"><table><thead><tr><th scope="col">Plan</th><th scope="col">Compound sequence</th><th scope="col">Pit window</th><th scope="col">Modeled time</th><th scope="col">Delta</th></tr></thead><tbody id="strategy-plans-tbody"><tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">Alternative</th><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p class="note">Modeled from per-compound tire-age linear degradation and observed pit-lane loss.</p></article>
-        <article class="card"><div class="card-head"><div><h2>Scenario assumptions</h2><p>Inputs available by the replay cutoff</p></div></div><div class="fields"><div class="filter"><span class="label">Target race</span><strong id="strategy-target">2024 Bahrain Grand Prix</strong></div><div class="filter"><span class="label">Cutoff</span><strong>Before race</strong></div><div class="filter"><span class="label">Pit loss</span><strong id="strat-pit-loss">—</strong></div><div class="filter"><span class="label">Track temperature</span><strong id="strat-track-temp">—</strong></div><div class="filter"><span class="label">Tire inventory</span><strong id="strat-tires">—</strong></div><div class="filter"><span class="label">Evidence laps</span><strong id="strat-evidence">—</strong></div><div class="filter"><span class="label">Reference driver</span><strong id="strat-driver">—</strong></div></div></article>
-      </div>
-      <div class="grid">
-        <article class="card"><div class="card-head"><div><h2>Strategy sensitivity</h2><p>Time gap between top 2 plans across pit-loss assumptions.</p></div></div><div class="chart"><span class="unit y-label">Time gap · s</span><div class="plot" id="plot-strategy-sens"><span class="empty">Plan comparison across assumptions</span></div><span class="unit x-label">Pit loss · s</span></div></article>
-        <article class="card"><div class="card-head"><div><h2>Race review</h2><p>Actual observed pit laps vs. Spark recommendation.</p></div></div><p class="note" id="strat-review-note">Observed and modeled outcomes will be shown together for the plan that was run.</p></article>
+    <section id="strategy" aria-label="Strategy" hidden>
+      <div class="stack">
+        <article class="card stack">
+          <h2>Red Bull Racing</h2>
+          <div id="strategy-conditions"></div>
+          <p id="strategy-priority" role="status"></p>
+        </article>
+        <div class="strategy-pair" id="strategy-drivers"></div>
+        <article class="card" id="strategy-history-card" hidden>
+          <div class="card-head"><h2 id="strategy-history-title"></h2></div>
+          <div class="scroll"><table><thead><tr><th>Year</th><th>Winner</th><th>Grid</th><th>Tyres</th><th>Stop laps</th><th>Median clean lap by stint</th><th>Conditions</th></tr></thead><tbody id="strategy-history"></tbody></table></div>
+        </article>
+        <details id="strategy-evidence" hidden><summary>Model and assumptions</summary><div id="strategy-evidence-content"></div></details>
       </div>
     </section>
 
     <section id="telemetry" aria-label="Telemetry" hidden>
+      <article class="card telemetry-controls">
+        <div class="telemetry-selectors">
+          <label class="filter baseline"><span class="label">Baseline driver</span><select id="telemetry-base-driver"></select></label>
+          <label class="filter baseline"><span class="label">Baseline lap</span><select id="telemetry-base-lap"></select></label>
+          <label class="filter rival"><span class="label">Rival driver</span><select id="telemetry-rival-driver"></select></label>
+          <label class="filter rival"><span class="label">Rival lap</span><select id="telemetry-rival-lap"></select></label>
+        </div>
+        <label class="telemetry-distance" for="telemetry-distance"><span class="label">Distance</span><input id="telemetry-distance" type="range" min="0" max="0" value="0" step="1"><output id="telemetry-distance-label">0 m</output></label>
+        <p id="telemetry-message" class="note" role="status" hidden></p>
+      </article>
       <div class="grid">
         <div class="stack">
-          <article class="card"><div class="card-head"><div><h2>Speed</h2><p>Two laps compared at the same distance</p></div></div><div class="chart"><span class="unit y-label">Speed · km/h</span><div class="plot"><span class="empty">Speed traces for selected laps</span></div><span class="unit x-label">Lap distance · m</span></div></article>
-          <article class="card"><div class="card-head"><div><h2>Throttle, brake &amp; gear</h2><p>Aligned channels use the same distance axis.</p></div></div><div class="chart"><span class="unit y-label">Driver inputs</span><div class="plot"><span class="empty">Throttle, brake application, and gear traces</span></div><span class="unit x-label">Lap distance · m</span></div></article>
+          <article class="card"><h2>Speed</h2><div class="chart"><span class="unit y-label">km/h</span><div class="plot" id="telemetry-speed"></div><span class="unit x-label">Estimated lap distance · m</span></div></article>
+          <article class="card"><h2>Throttle</h2><div class="chart telemetry-input"><span class="unit y-label">%</span><div class="plot" id="telemetry-throttle"></div><span class="unit x-label">Estimated lap distance · m</span></div></article>
+          <article class="card"><h2>Brake</h2><div class="chart telemetry-input"><span class="unit y-label">Applied</span><div class="plot" id="telemetry-brake"></div><span class="unit x-label">Estimated lap distance · m</span></div></article>
+          <article class="card"><h2>Gear</h2><div class="chart telemetry-input"><span class="unit y-label">Gear</span><div class="plot" id="telemetry-gear"></div><span class="unit x-label">Estimated lap distance · m</span></div></article>
         </div>
-        <div class="stack">
-          <article class="card"><div class="card-head"><div><h2>Lap selection</h2><p>Choose a driver and a lap for each side.</p></div></div><div class="fields"><div class="filter"><span class="label baseline">Baseline lap</span><strong>—</strong></div><div class="filter"><span class="label rival">Rival lap</span><strong>—</strong></div></div></article>
-          <article class="card"><div class="card-head"><div><h2>Circuit trace</h2><p>Locate the selected distance on the circuit.</p></div></div><div class="chart"><span class="unit y-label">Position Y</span><div class="plot"><span class="empty">Circuit position trace</span></div><span class="unit x-label">Position X</span></div></article>
-        </div>
+        <article class="card telemetry-map"><h2>Circuit trace</h2><div class="chart"><span class="unit y-label">Position Y</span><div class="plot" id="telemetry-map"></div><span class="unit x-label">Position X</span></div></article>
       </div>
     </section>
   </div>
 </main>
 </div>
 <script src="data/pilot_dashboard.js"></script>
+<script src="data/archive_dashboard.js" onload="window.F1_ARCHIVE_LOADED = true"></script>
+<script src="data/weekend_briefing.js"></script>
+<script src="data/strategy_forecast.js"></script>
+<script src="telemetry.js"></script>
+<script src="strategy.js"></script>
 <script>
-// Circuit and race coverage from the local cache inventory.
-const catalog = {
-  "147": {"circuit":"Algarve International Circuit","editions":[{"id":"2021-05-02","event":"Portuguese Grand Prix","timing":true,"telemetry":true}]},
-  "9": {"circuit":"Austin","editions":[{"id":"2025-10-19","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2024-10-20","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-22","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-23","event":"United States Grand Prix","timing":true,"telemetry":true},{"id":"2021-10-24","event":"United States Grand Prix","timing":true,"telemetry":true}]},
-  "63": {"circuit":"Bahrain · Sakhir","editions":[{"id":"2025-04-13","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-02","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2023-03-05","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2022-03-20","event":"Bahrain Grand Prix","timing":true,"telemetry":true},{"id":"2021-03-28","event":"Bahrain Grand Prix","timing":true,"telemetry":true}]},
-  "144": {"circuit":"Baku","editions":[{"id":"2025-09-21","event":"Azerbaijan Grand Prix","timing":false,"telemetry":false},{"id":"2024-09-15","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2023-04-30","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2022-06-12","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-06","event":"Azerbaijan Grand Prix","timing":true,"telemetry":true}]},
-  "15": {"circuit":"Catalunya","editions":[{"id":"2025-06-01","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-23","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2023-06-04","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-22","event":"Spanish Grand Prix","timing":true,"telemetry":true},{"id":"2021-05-09","event":"Spanish Grand Prix","timing":true,"telemetry":true}]},
-  "4": {"circuit":"Hungaroring","editions":[{"id":"2025-08-03","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2024-07-21","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-23","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-31","event":"Hungarian Grand Prix","timing":true,"telemetry":true},{"id":"2021-08-01","event":"Hungarian Grand Prix","timing":true,"telemetry":true}]},
-  "6": {"circuit":"Imola","editions":[{"id":"2025-05-18","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-19","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2022-04-24","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true},{"id":"2021-04-18","event":"Emilia Romagna Grand Prix","timing":true,"telemetry":true}]},
-  "14": {"circuit":"Interlagos","editions":[{"id":"2025-11-09","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2024-11-03","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-05","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2022-11-13","event":"São Paulo Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-14","event":"São Paulo Grand Prix","timing":true,"telemetry":true}]},
-  "59": {"circuit":"Istanbul","editions":[{"id":"2021-10-10","event":"Turkish Grand Prix","timing":true,"telemetry":true}]},
-  "149": {"circuit":"Jeddah","editions":[{"id":"2025-04-20","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-09","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2023-03-19","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2022-03-27","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true},{"id":"2021-12-05","event":"Saudi Arabian Grand Prix","timing":true,"telemetry":true}]},
-  "152": {"circuit":"Las Vegas","editions":[{"id":"2025-11-22","event":"Las Vegas Grand Prix","timing":true,"telemetry":true},{"id":"2024-11-23","event":"Las Vegas Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-18","event":"Las Vegas Grand Prix","timing":true,"telemetry":true}]},
-  "150": {"circuit":"Losail","editions":[{"id":"2025-11-30","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2024-12-01","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-08","event":"Qatar Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-21","event":"Qatar Grand Prix","timing":true,"telemetry":true}]},
-  "10": {"circuit":"Melbourne · Albert Park","editions":[{"id":"2025-03-16","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2024-03-24","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2023-04-02","event":"Australian Grand Prix","timing":true,"telemetry":true},{"id":"2022-04-10","event":"Australian Grand Prix","timing":true,"telemetry":true}]},
-  "65": {"circuit":"Mexico City","editions":[{"id":"2025-10-26","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2024-10-27","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2023-10-29","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-30","event":"Mexico City Grand Prix","timing":true,"telemetry":true},{"id":"2021-11-07","event":"Mexico City Grand Prix","timing":true,"telemetry":true}]},
-  "151": {"circuit":"Miami","editions":[{"id":"2025-05-04","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-05","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2023-05-07","event":"Miami Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-08","event":"Miami Grand Prix","timing":true,"telemetry":true}]},
-  "22": {"circuit":"Monte Carlo","editions":[{"id":"2025-05-25","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2024-05-26","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2023-05-28","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2022-05-29","event":"Monaco Grand Prix","timing":true,"telemetry":true},{"id":"2021-05-23","event":"Monaco Grand Prix","timing":true,"telemetry":true}]},
-  "23": {"circuit":"Montreal","editions":[{"id":"2025-06-15","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-09","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2023-06-18","event":"Canadian Grand Prix","timing":true,"telemetry":true},{"id":"2022-06-19","event":"Canadian Grand Prix","timing":true,"telemetry":true}]},
-  "39": {"circuit":"Monza","editions":[{"id":"2025-09-07","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2024-09-01","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-03","event":"Italian Grand Prix","timing":true,"telemetry":false},{"id":"2022-09-11","event":"Italian Grand Prix","timing":true,"telemetry":true},{"id":"2021-09-12","event":"Italian Grand Prix","timing":true,"telemetry":true}]},
-  "28": {"circuit":"Paul Ricard","editions":[{"id":"2022-07-24","event":"French Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-20","event":"French Grand Prix","timing":true,"telemetry":true}]},
-  "49": {"circuit":"Shanghai","editions":[{"id":"2025-03-23","event":"Chinese Grand Prix","timing":true,"telemetry":true},{"id":"2024-04-21","event":"Chinese Grand Prix","timing":true,"telemetry":true}]},
-  "2": {"circuit":"Silverstone","editions":[{"id":"2023-07-09","event":"British Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-03","event":"British Grand Prix","timing":true,"telemetry":true},{"id":"2021-07-18","event":"British Grand Prix","timing":true,"telemetry":true}]},
-  "61": {"circuit":"Singapore","editions":[{"id":"2025-10-05","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2024-09-22","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-17","event":"Singapore Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-02","event":"Singapore Grand Prix","timing":true,"telemetry":true}]},
-  "79": {"circuit":"Sochi","editions":[{"id":"2021-09-26","event":"Russian Grand Prix","timing":true,"telemetry":true}]},
-  "7": {"circuit":"Spa-Francorchamps","editions":[{"id":"2025-07-27","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2024-07-28","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-30","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2022-08-28","event":"Belgian Grand Prix","timing":true,"telemetry":true},{"id":"2021-08-29","event":"Belgian Grand Prix","timing":true,"telemetry":true}]},
-  "19": {"circuit":"Spielberg","editions":[{"id":"2025-06-29","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2024-06-30","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2023-07-02","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2022-07-10","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2021-07-04","event":"Austrian Grand Prix","timing":true,"telemetry":true},{"id":"2021-06-27","event":"Styrian Grand Prix","timing":true,"telemetry":true}]},
-  "46": {"circuit":"Suzuka","editions":[{"id":"2025-04-06","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2024-04-07","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2023-09-24","event":"Japanese Grand Prix","timing":true,"telemetry":true},{"id":"2022-10-09","event":"Japanese Grand Prix","timing":true,"telemetry":true}]},
-  "70": {"circuit":"Yas Marina Circuit","editions":[{"id":"2024-12-08","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2023-11-26","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2022-11-20","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true},{"id":"2021-12-12","event":"Abu Dhabi Grand Prix","timing":true,"telemetry":true}]},
-  "55": {"circuit":"Zandvoort","editions":[{"id":"2025-08-31","event":"Dutch Grand Prix","timing":false,"telemetry":false},{"id":"2024-08-25","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2023-08-27","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2022-09-04","event":"Dutch Grand Prix","timing":true,"telemetry":true},{"id":"2021-09-05","event":"Dutch Grand Prix","timing":true,"telemetry":true}]}
-};
+const store = window.F1_SERVING_DATA || {};
+const weekendBriefing = window.F1_WEEKEND_BRIEFING || {};
+const observedSessions = store.sessions || {};
+const forecastTargets = Object.fromEntries(Object.entries(window.F1_STRATEGY_FORECASTS || {})
+  .filter(([key]) => !Object.hasOwn(observedSessions, key)));
+const latest = Object.keys(observedSessions).sort((a, b) => b.split(':')[1].localeCompare(a.split(':')[1]))[0];
+const latestRace = latest ? observedSessions[latest].session : null;
+const circuitLabels = {'10': 'Melbourne · Albert Park', '63': 'Bahrain · Sakhir', '12': 'Sepang · Malaysia'};
+const catalog = {};
+const weekendEditions = Object.fromEntries(Object.entries(weekendBriefing)
+  .filter(([, sessions]) => sessions[0]?.event_name)
+  .map(([key, sessions]) => [key, {session: sessions[0]}]));
+for (const [key, data] of Object.entries({...weekendEditions, ...forecastTargets, ...observedSessions}).sort(([a], [b]) =>
+  b.split(':')[1].localeCompare(a.split(':')[1])
+)) {
+  const [circuit, id] = key.split(':');
+  catalog[circuit] ??= {circuit: circuitLabels[circuit] || data.session.circuit_name, editions: []};
+  catalog[circuit].editions.push({
+    id,
+    event: data.session.event_name,
+    forecastOnly: Boolean(forecastTargets[key]),
+    hasRace: Boolean(observedSessions[key]),
+    hasWeekend: Boolean(weekendBriefing[key]?.length)
+  });
+}
 const views = {
-  briefing: {title: 'Weekend briefing', description: 'Compare Red Bull and Ferrari on race pace, tire stints, and pit timing.'},
+  briefing: {title: 'Weekend briefing', description: 'Compare the selected teams across the race and available weekend sessions.'},
   competitors: {title: 'Competitor comparison', description: 'See how the rivals compare on pace, consistency, and sector times.'},
   stints: {title: 'Stints & conditions', description: 'Explore how pace changes with tire age and track conditions.'},
-  strategy: {title: 'Strategy replay', description: 'Compare tire sequences and pit windows using evidence available before the race.'},
+  strategy: {title: 'Strategy', description: ''},
   telemetry: {title: 'Telemetry', description: 'Compare speed and driver inputs at the same points around the circuit.'}
 };
 const buttons = [...document.querySelectorAll('[data-view]')];
 const circuitSelect = document.getElementById('circuit');
 const editionSelect = document.getElementById('edition');
+const editionLabel = document.getElementById('edition-label');
+const briefingSession = document.getElementById('briefing-session');
+const briefingSessions = new Map();
 const baselineSelect = document.getElementById('baseline');
 const rivalSelect = document.getElementById('rival');
 const compoundSelect = document.getElementById('compound-filter');
 const coverage = document.getElementById('coverage');
-const statusBadge = document.querySelector('.status');
+const observedEditions = new Map();
+const briefingEditions = new Map();
+const replayEditions = new Map();
 let activeView = 'briefing';
 
 const COMPOUND_COLORS = {SOFT: '#fa827b', MEDIUM: '#ead06d', HARD: '#e3e5e7', INTERMEDIATE: '#4ade80', WET: '#60a5fa'};
 
 function getServingSession() {
-  const store = window.F1_SERVING_DATA;
-  if (!store || !store.sessions) return null;
-  return store.sessions[`${circuitSelect.value}:${editionSelect.value}`] || null;
+  const key = `${circuitSelect.value}:${editionSelect.value}`;
+  return observedSessions[key] || (activeView === 'strategy' ? forecastTargets[key] : null);
+}
+
+function selectedWeekendSession() {
+  if (activeView !== 'briefing') return undefined;
+  const key = `${circuitSelect.value}:${editionSelect.value}`;
+  return weekendBriefing[key]?.find(session => session.session_id === briefingSession.value);
+}
+
+function renderWeekendBriefing(data) {
+  const base = data.teams[baselineSelect.value];
+  const rival = data.teams[rivalSelect.value];
+  document.getElementById('weekend-base').textContent = base?.team_name || '';
+  document.getElementById('weekend-rival').textContent = rival?.team_name || '';
+  const weather = document.getElementById('weekend-weather');
+  weather.hidden = data.median_track_c == null;
+  weather.textContent = weather.hidden ? '' : `Observed median track temperature · ${data.median_track_c}°C`;
+  renderLineChart(document.getElementById('weekend-pace'), [
+    {color: '#ffd64b', points: base?.pace_by_lap || []},
+    {color: '#ff8c95', points: rival?.pace_by_lap || []},
+  ], 'lap', 'median_s', 'No eligible timed laps for the selected teams');
+
+  const qualifying = data.session_type.includes('Qualifying');
+  const classified = data.drivers.some(driver => driver.position != null);
+  const headers = ['Driver', 'Team', 'Timed laps', 'Best lap', 'Median lap'];
+  if (classified) headers.unshift('Position');
+  if (qualifying) headers.push(...(data.session_type === 'Sprint Qualifying' ? ['SQ1', 'SQ2', 'SQ3'] : ['Q1', 'Q2', 'Q3']));
+  else headers.push('Recorded stints');
+  function cell(tag, label) {
+    const node = document.createElement(tag);
+    node.textContent = label;
+    return node;
+  }
+  document.getElementById('weekend-columns').replaceChildren(...headers.map(label => {
+    const header = cell('th', label);
+    header.scope = 'col';
+    return header;
+  }));
+  const drivers = data.drivers.filter(driver => [base?.team_id, rival?.team_id].includes(driver.team_id))
+    .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity) ||
+      (a.best_s ?? Infinity) - (b.best_s ?? Infinity) || a.driver_code.localeCompare(b.driver_code));
+  document.getElementById('weekend-drivers').replaceChildren(...drivers.map(driver => {
+    const row = document.createElement('tr');
+    const values = [driver.driver_code, driver.team_name, `${driver.timed_laps ?? 0} / ${driver.laps ?? 0}`,
+      fmtSec(driver.best_s), fmtSec(driver.median_s)];
+    if (classified) values.unshift(driver.position ?? '—');
+    if (qualifying) values.push(...[0, 1, 2].map(index => fmtSec(driver.qualifying_times?.[index])));
+    else values.push(driver.runs?.map(run => `${run.compound ?? 'Unknown'} · ${run.laps}`).join(', ') || '—');
+    row.replaceChildren(...values.map(value => cell('td', value)));
+    return row;
+  }));
 }
 
 function fmtSec(val) {
@@ -362,7 +454,6 @@ function renderDistChart(container, drivers, baseId, rivalId) {
 }
 
 function renderEmptyDashboard() {
-  statusBadge.textContent = 'PREVIEW · NO DATA';
   document.getElementById('kpi-base-val').textContent = '—';
   document.getElementById('kpi-rival-val').textContent = '—';
   document.getElementById('kpi-gap-val').textContent = '—';
@@ -376,25 +467,34 @@ function renderEmptyDashboard() {
   document.getElementById('sectors-tbody').innerHTML = '<tr><th scope="row">S1</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S2</th><td>—</td><td>—</td><td>—</td></tr><tr><th scope="row">S3</th><td>—</td><td>—</td><td>—</td></tr>';
   document.getElementById('laps-tbody').innerHTML = '<tr><td colspan="5">Lap records will appear here.</td></tr>';
   document.getElementById('stint-history-tbody').innerHTML = '<tr><td colspan="7">Stint and pit records will appear here.</td></tr>';
-  document.getElementById('strategy-plans-tbody').innerHTML = '<tr><th scope="row">Preferred</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
-  document.getElementById('plot-strategy-sens').innerHTML = '<span class="empty">Plan comparison across assumptions</span>';
-  document.getElementById('strat-pit-loss').textContent = '—';
-  document.getElementById('strat-track-temp').textContent = '—';
-  document.getElementById('strat-tires').textContent = '—';
-  document.getElementById('strat-evidence').textContent = '—';
-  document.getElementById('strat-driver').textContent = '—';
-  document.getElementById('strat-review-note').textContent = 'Observed and modeled outcomes will be shown together for the plan that was run.';
 }
 
 function renderDashboard() {
   const data = getServingSession();
-  syncTeamSelectors(data);
-  if (!data) {
+  if (activeView === 'strategy') {
+    strategyView.show(data);
+    return;
+  }
+  const weekend = selectedWeekendSession();
+  if (activeView === 'briefing') {
+    document.getElementById('briefing-race').hidden = !!weekend;
+    document.getElementById('briefing-weekend').hidden = !weekend;
+  }
+  if (weekend) {
+    syncTeamSelectors(weekend);
+    renderWeekendBriefing(weekend);
+    return;
+  }
+  syncTeamSelectors(data?.teams ? data : null);
+  if (activeView === 'telemetry') {
+    telemetryView.show(data, baselineSelect.value, rivalSelect.value);
+    return;
+  }
+  if (!data?.teams) {
     renderEmptyDashboard();
     return;
   }
 
-  statusBadge.textContent = 'HADOOP SERVING · PILOT';
   const baseId = baselineSelect.value;
   const rivalId = rivalSelect.value;
   const baseTeam = data.teams[baseId];
@@ -432,7 +532,7 @@ function renderDashboard() {
   document.getElementById('stint-timeline').innerHTML = selectedDrivers.map(ent => {
     const cls = ent.team_id === baseId ? 'baseline' : 'rival';
     const dStints = data.stints.filter(s => s.entrant_id === ent.entrant_id);
-    const dPits = data.pit_visits.filter(p => p.entrant_id === ent.entrant_id);
+    const dPits = data.pit_visits.filter(p => p.entrant_id === ent.entrant_id && p.entry_lap != null);
     const segs = dStints.map(s => {
       const left = ((s.start_lap - 1) / raceLaps) * 100;
       const width = Math.max(2, ((s.end_lap - s.start_lap + 1) / raceLaps) * 100);
@@ -522,45 +622,43 @@ function renderDashboard() {
     `;
   }).join('');
 
-  // Strategy replay (Spark)
-  const strat = data.strategy;
-  if (strat) {
-    document.getElementById('strat-pit-loss').textContent = `${strat.pit_loss_s}s`;
-    document.getElementById('strat-track-temp').textContent = strat.track_temp_c != null ? `${strat.track_temp_c} °C` : '—';
-    document.getElementById('strat-tires').textContent = strat.tire_inventory;
-    document.getElementById('strat-evidence').textContent = `${strat.evidence_laps} clean laps`;
-    document.getElementById('strat-driver').textContent = strat.target_driver;
-    document.getElementById('strategy-plans-tbody').innerHTML = strat.plans.map(p => `
-      <tr>
-        <th scope="row">${p.rank}</th>
-        <td>${p.sequence}</td>
-        <td>${p.pit_window}</td>
-        <td>${p.modeled_time_s.toFixed(1)}s</td>
-        <td>${p.delta_s === 0 ? 'Best' : `+${p.delta_s.toFixed(1)}s`}</td>
-      </tr>
-    `).join('');
-    renderLineChart(
-      document.getElementById('plot-strategy-sens'),
-      [{color: '#ffd64b', points: strat.sensitivity}],
-      'pit_loss_s', 'gap_s', 'Plan comparison across assumptions'
-    );
-    const rev = strat.actual_review;
-    document.getElementById('strat-review-note').textContent =
-      `Reference driver ${rev.driver} completed ${rev.observed_stops} stop(s) on lap(s) ${rev.observed_pit_laps.join(', ') || '—'}, ` +
-      `compared to Spark's preferred ${strat.plans[0].stops}-stop plan (${strat.plans[0].sequence}, window ${strat.plans[0].pit_window}).`;
-  }
+}
+
+function editionMemory() {
+  if (activeView === 'strategy') return replayEditions;
+  if (activeView === 'briefing') return briefingEditions;
+  return observedEditions;
 }
 
 function updateScope() {
-  const edition = catalog[circuitSelect.value].editions.find(item => item.id === editionSelect.value);
+  const circuit = circuitSelect.value;
+  const edition = catalog[circuit].editions.find(item => item.id === editionSelect.value);
   const season = edition.id.slice(0, 4);
-  const mode = activeView === 'strategy' ? 'Pre-race replay' : 'Race';
+  const isReplay = activeView === 'strategy';
+  editionMemory().set(circuit, edition.id);
+  editionLabel.textContent = 'Race edition';
+  const weekendKey = `${circuit}:${edition.id}`;
+  const sessions = weekendBriefing[weekendKey] || [];
+  document.getElementById('briefing-session-filter').hidden = activeView !== 'briefing';
+  const sessionOptions = sessions.map(session => new Option(session.session_type, session.session_id));
+  if (edition.hasRace) sessionOptions.unshift(new Option('Race', 'race'));
+  briefingSession.replaceChildren(...sessionOptions);
+  briefingSession.disabled = sessionOptions.length < 2;
+  const preferredSession = briefingSessions.get(weekendKey);
+  if (sessions.some(session => session.session_id === preferredSession)) briefingSession.value = preferredSession;
+  const isForecast = isReplay && edition.forecastOnly;
+  const mode = isForecast
+    ? (forecastTargets[weekendKey].strategy.race_day_cutoff_utc ? 'Pre-race forecast' : 'Pre-weekend forecast')
+    : (selectedWeekendSession()?.session_type || 'Observed race results');
   document.querySelector('.scope').textContent = `${edition.event} / ${season} / ${mode}`;
-  document.getElementById('strategy-target').textContent = `${season} ${edition.event}`;
-  if (!edition.timing) {
-    coverage.textContent = 'Race timing for this edition is missing from the local cache.';
-  } else if (activeView === 'telemetry' && !edition.telemetry) {
-    coverage.textContent = 'Car or position telemetry for this edition is missing from the local cache.';
+  if (isForecast || selectedWeekendSession()) {
+    coverage.textContent = '';
+  } else if (!window.F1_ARCHIVE_LOADED) {
+    coverage.textContent = 'Pilot data is loaded. The project’s generated archive includes the 2026 races.';
+  } else if (latestRace && !catalog[circuit].editions.some(item =>
+    !item.forecastOnly && item.id.startsWith(String(latestRace.season))
+  )) {
+    coverage.textContent = `This circuit has no observed race in the ${latestRace.season} archive.`;
   } else {
     coverage.textContent = '';
   }
@@ -568,8 +666,16 @@ function updateScope() {
   renderDashboard();
 }
 
+function editionVisible(edition) {
+  return edition.hasRace || (activeView === 'strategy' && edition.forecastOnly)
+    || (activeView === 'briefing' && edition.hasWeekend);
+}
+
 function loadEditions(preferredYear) {
-  const editions = catalog[circuitSelect.value].editions;
+  const circuit = circuitSelect.value;
+  const isReplay = activeView === 'strategy';
+  const editions = catalog[circuit]?.editions.filter(editionVisible);
+  if (!editions?.length) return;
   const yearCounts = new Map();
   for (const edition of editions) {
     const year = edition.id.slice(0, 4);
@@ -578,35 +684,60 @@ function loadEditions(preferredYear) {
   editionSelect.replaceChildren(...editions.map(edition => {
     const year = edition.id.slice(0, 4);
     const label = yearCounts.get(year) > 1 ? `${year} · ${edition.event}` : year;
-    return new Option(edition.timing ? label : `${label} · timing missing`, edition.id);
+    return new Option(isReplay && edition.forecastOnly ? `${label} · forecast` : label, edition.id);
   }));
-  const preferred = editions.find(edition => edition.id.startsWith(preferredYear) && edition.timing)
+  const saved = editionMemory().get(circuit);
+  const availableReplay = isReplay && editions.find(edition => edition.forecastOnly);
+  const preferred = editions.find(edition => edition.id === saved)
+    || availableReplay
     || editions.find(edition => edition.id.startsWith(preferredYear))
-    || editions.find(edition => edition.timing)
     || editions[0];
   editionSelect.value = preferred.id;
   updateScope();
 }
 
 function showView(name) {
+  const changedMode = activeView !== name && [activeView, name].some(view => ['strategy', 'briefing'].includes(view));
   activeView = name;
   document.getElementById('title').textContent = views[name].title;
   document.getElementById('description').textContent = views[name].description;
+  for (const filter of document.querySelectorAll('[data-comparison-filter]')) filter.hidden = name === 'strategy';
   for (const button of buttons) {
     const active = button.dataset.view === name;
     document.getElementById(button.dataset.view).hidden = !active;
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
-  updateScope();
+  if (changedMode) {
+    loadCircuits(circuitSelect.value);
+    loadEditions(editionSelect.value.slice(0, 4));
+  }
+  else updateScope();
 }
 
 const circuitOptions = Object.entries(catalog).sort((a, b) => a[1].circuit.localeCompare(b[1].circuit));
-circuitSelect.replaceChildren(...circuitOptions.map(([key, item]) => new Option(item.circuit, key)));
-circuitSelect.value = '63';
-loadEditions('2024');
+function loadCircuits(preferred) {
+  const options = circuitOptions.filter(([, item]) => item.editions.some(editionVisible))
+    .map(([key, item]) => new Option(item.circuit, key));
+  circuitSelect.replaceChildren(...options);
+  const fallback = latest?.split(':')[0];
+  if (options.some(option => option.value === preferred)) circuitSelect.value = preferred;
+  else if (options.some(option => option.value === fallback)) circuitSelect.value = fallback;
+}
+loadCircuits(latest?.split(':')[0]);
+if (latest) {
+  const [circuit, date] = latest.split(':');
+  circuitSelect.value = circuit;
+  loadEditions(date.slice(0, 4));
+} else {
+  renderEmptyDashboard();
+}
 circuitSelect.addEventListener('change', () => loadEditions(editionSelect.value.slice(0, 4)));
 editionSelect.addEventListener('change', updateScope);
+briefingSession.addEventListener('change', () => {
+  briefingSessions.set(`${circuitSelect.value}:${editionSelect.value}`, briefingSession.value);
+  updateScope();
+});
 baselineSelect.addEventListener('change', renderDashboard);
 rivalSelect.addEventListener('change', renderDashboard);
 compoundSelect.addEventListener('change', renderDashboard);
