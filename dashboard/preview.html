@@ -27,7 +27,6 @@ nav button:hover{background:#182747;color:var(--text)}
 nav button[aria-current="page"]{background:#222842;border-color:#414e72;color:var(--text);box-shadow:inset 3px 0 var(--red)}
 nav button[aria-current="page"] .icon{color:var(--accent)}
 .icon{font:15px var(--mono);width:20px;text-align:center}
-.rail-note{margin-top:auto;color:var(--muted);padding:12px 8px 0;border-top:1px solid var(--line);font-size:12px}
 main{min-width:0}
 header{min-height:60px;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#0d172b}
 .scope{color:var(--muted);font-size:13px}
@@ -83,7 +82,26 @@ td{color:var(--text)}
 .stack{display:grid;gap:13px}
 .strategy-pair,.strategy-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .filters:has([data-comparison-filter][hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
-.strategy-plan+.strategy-plan,#strategy-evidence-content{margin-top:10px}
+.strategy-plan+.strategy-plan{margin-top:10px}
+#strategy-sector{display:grid;gap:12px}
+.sector-lap-control{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:10px;padding:7px 10px;border:1px solid #304469;border-radius:5px;background:#162441}
+.sector-lap-control input{min-width:0;width:100%;accent-color:var(--accent)}
+.sector-lap-control output{color:var(--text);font:600 13px var(--mono);text-align:right}
+.sector-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.strategy-sector-plot{margin:0;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#0e1930}
+.strategy-sector-plot svg{display:block;width:100%;height:auto;color:var(--muted);font:11px system-ui,sans-serif}
+.sector-plot-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.sector-plot-header strong{font-size:15px}
+.sector-stint,.sector-caption{font-size:12px;color:var(--muted)}
+.sector-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 3px}
+.sector-reading{padding:5px 7px;border-left:2px solid var(--sector-color);background:#162441;min-width:0}
+.sector-reading output{font:600 clamp(10px,1.15vw,15px) var(--mono);white-space:nowrap;color:var(--text)}
+.sector-key{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:12px}
+.sector-key span{display:inline-flex;align-items:center;gap:6px}
+.sector-key i{width:15px;height:9px;display:inline-block}
+.sector-key .window{background:#80bbf04a;border:1px solid #80bbf077}
+.sector-key .stop{height:0;border-top:1px dashed #e9edf6}
+@media(max-width:1050px){.sector-plots{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.strategy-pair,.strategy-pickers{grid-template-columns:minmax(0,1fr)}}
 .telemetry-controls{margin-bottom:13px}
 .telemetry-selectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -95,7 +113,6 @@ td{color:var(--text)}
 #telemetry-message{margin-top:8px}
 @media(max-width:620px){.telemetry-selectors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.footer-link{color:var(--accent);text-decoration-color:#917d39;text-underline-offset:3px}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:1030px){.shell{grid-template-columns:185px minmax(0,1fr)}.content,header{padding-left:20px;padding-right:20px}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
@@ -115,7 +132,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     <button type="button" data-view="strategy"><span class="icon" aria-hidden="true">◇</span>Strategy</button>
     <button type="button" data-view="telemetry"><span class="icon" aria-hidden="true">⌁</span>Telemetry</button>
   </nav>
-  <div class="rail-note"><a class="footer-link" href="README.md">Screen plan &amp; data fields</a></div>
 </aside>
 <main>
   <header>
@@ -208,12 +224,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
           <div id="strategy-conditions"></div>
           <p id="strategy-priority" role="status"></p>
         </article>
+        <article class="card stack" id="strategy-pirelli-card" hidden>
+          <h2>Pirelli race-day data</h2>
+          <div id="strategy-pirelli"></div>
+        </article>
         <div class="strategy-pair" id="strategy-drivers"></div>
+        <article class="card stack" id="strategy-sector-card" hidden>
+          <h2>Simulated sector pace</h2>
+          <div id="strategy-sector"></div>
+        </article>
         <article class="card" id="strategy-history-card" hidden>
           <div class="card-head"><h2 id="strategy-history-title"></h2></div>
           <div class="scroll"><table><thead><tr><th>Year</th><th>Winner</th><th>Grid</th><th>Tyres</th><th>Stop laps</th><th>Median clean lap by stint</th><th>Conditions</th></tr></thead><tbody id="strategy-history"></tbody></table></div>
         </article>
-        <details id="strategy-evidence" hidden><summary>Model and assumptions</summary><div id="strategy-evidence-content"></div></details>
       </div>
     </section>
 
@@ -241,21 +264,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   </div>
 </main>
 </div>
-<script src="data/pilot_dashboard.js"></script>
-<script src="data/archive_dashboard.js" onload="window.F1_ARCHIVE_LOADED = true"></script>
-<script src="data/weekend_briefing.js"></script>
-<script src="data/strategy_forecast.js"></script>
+<script src="data/published/archive_dashboard.js"></script>
+<script src="data/published/weekend_briefing.js"></script>
+<script src="data/published/strategy_forecast.js"></script>
 <script src="telemetry.js"></script>
+<script src="sector_pace.js"></script>
 <script src="strategy.js"></script>
 <script>
 const store = window.F1_SERVING_DATA || {};
 const weekendBriefing = window.F1_WEEKEND_BRIEFING || {};
 const observedSessions = store.sessions || {};
+const observedStrategies = window.F1_OBSERVED_STRATEGIES || {};
 const forecastTargets = Object.fromEntries(Object.entries(window.F1_STRATEGY_FORECASTS || {})
   .filter(([key]) => !Object.hasOwn(observedSessions, key)));
 const latest = Object.keys(observedSessions).sort((a, b) => b.split(':')[1].localeCompare(a.split(':')[1]))[0];
 const latestRace = latest ? observedSessions[latest].session : null;
-const circuitLabels = {'10': 'Melbourne · Albert Park', '63': 'Bahrain · Sakhir', '12': 'Sepang · Malaysia'};
 const catalog = {};
 const weekendEditions = Object.fromEntries(Object.entries(weekendBriefing)
   .filter(([, sessions]) => sessions[0]?.event_name)
@@ -264,7 +287,7 @@ for (const [key, data] of Object.entries({...weekendEditions, ...forecastTargets
   b.split(':')[1].localeCompare(a.split(':')[1])
 )) {
   const [circuit, id] = key.split(':');
-  catalog[circuit] ??= {circuit: circuitLabels[circuit] || data.session.circuit_name, editions: []};
+  catalog[circuit] ??= {circuit: data.session.circuit_name, editions: []};
   catalog[circuit].editions.push({
     id,
     event: data.session.event_name,
@@ -472,7 +495,8 @@ function renderEmptyDashboard() {
 function renderDashboard() {
   const data = getServingSession();
   if (activeView === 'strategy') {
-    strategyView.show(data);
+    const key = `${circuitSelect.value}:${editionSelect.value}`;
+    strategyView.show(forecastTargets[key] || (observedSessions[key] ? observedStrategies[key] : null));
     return;
   }
   const weekend = selectedWeekendSession();
@@ -632,7 +656,16 @@ function editionMemory() {
 
 function updateScope() {
   const circuit = circuitSelect.value;
-  const edition = catalog[circuit].editions.find(item => item.id === editionSelect.value);
+  const edition = catalog[circuit]?.editions.find(item => item.id === editionSelect.value);
+  if (!edition) {
+    document.querySelector('.scope').textContent = 'No race edition available';
+    document.getElementById('briefing-session-filter').hidden = true;
+    briefingSession.replaceChildren();
+    coverage.textContent = 'Sync a published Hadoop release to load dashboard data.';
+    coverage.hidden = false;
+    renderDashboard();
+    return;
+  }
   const season = edition.id.slice(0, 4);
   const isReplay = activeView === 'strategy';
   editionMemory().set(circuit, edition.id);
@@ -653,8 +686,6 @@ function updateScope() {
   document.querySelector('.scope').textContent = `${edition.event} / ${season} / ${mode}`;
   if (isForecast || selectedWeekendSession()) {
     coverage.textContent = '';
-  } else if (!window.F1_ARCHIVE_LOADED) {
-    coverage.textContent = 'Pilot data is loaded. The project’s generated archive includes the 2026 races.';
   } else if (latestRace && !catalog[circuit].editions.some(item =>
     !item.forecastOnly && item.id.startsWith(String(latestRace.season))
   )) {
@@ -675,7 +706,11 @@ function loadEditions(preferredYear) {
   const circuit = circuitSelect.value;
   const isReplay = activeView === 'strategy';
   const editions = catalog[circuit]?.editions.filter(editionVisible);
-  if (!editions?.length) return;
+  if (!editions?.length) {
+    editionSelect.replaceChildren();
+    updateScope();
+    return;
+  }
   const yearCounts = new Map();
   for (const edition of editions) {
     const year = edition.id.slice(0, 4);
@@ -725,13 +760,7 @@ function loadCircuits(preferred) {
   else if (options.some(option => option.value === fallback)) circuitSelect.value = fallback;
 }
 loadCircuits(latest?.split(':')[0]);
-if (latest) {
-  const [circuit, date] = latest.split(':');
-  circuitSelect.value = circuit;
-  loadEditions(date.slice(0, 4));
-} else {
-  renderEmptyDashboard();
-}
+loadEditions(latestRace?.season?.toString());
 circuitSelect.addEventListener('change', () => loadEditions(editionSelect.value.slice(0, 4)));
 editionSelect.addEventListener('change', updateScope);
 briefingSession.addEventListener('change', () => {

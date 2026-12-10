@@ -1,0 +1,30 @@
+{
+  "sources": {
+    "opening": "https://press.pirelli.com/complete-f1-tyre-range-for-the-first-three-grands-prix-of-2026/",
+    "miami_montreal": "https://press.pirelli.com/the-softest-trio-for-the-challenges-of-miami-and-montreal/",
+    "monaco_barcelona": "https://press.pirelli.com/the-tyre-compound-selections-for-monte-carlo-and-barcelona/",
+    "spielberg_silverstone": "https://press.pirelli.com/the-full-pirelli-range-for-spielberg-and-silverstone/",
+    "belgium_hungary": "https://press.pirelli.com/the-compounds-selected-for-belgium-and-hungary/",
+    "late_season": "https://press.pirelli.com/-0/?h=1&t=2026+tyre+compound+choices"
+  },
+  "hard_medium_soft": {
+    "2026-r01-race": ["C3", "C4", "C5"],
+    "2026-r02-race": ["C2", "C3", "C4"],
+    "2026-r03-race": ["C1", "C2", "C3"],
+    "2026-r04-race": ["C3", "C4", "C5"],
+    "2026-r05-race": ["C3", "C4", "C5"],
+    "2026-r06-race": ["C3", "C4", "C5"],
+    "2026-r07-race": ["C2", "C3", "C4"],
+    "2026-r08-race": ["C3", "C4", "C5"],
+    "2026-r09-race": ["C1", "C2", "C3"],
+    "2026-r10-race": ["C2", "C3", "C4"],
+    "2026-r11-race": ["C3", "C4", "C5"],
+    "2026-r12-race": ["C2", "C3", "C4"],
+    "2026-r13-race": ["C3", "C4", "C5"],
+    "2026-r14-race": ["C2", "C3", "C4"],
+    "2026-r15-race": ["C3", "C4", "C5"],
+    "2026-r16-race": ["C2", "C3", "C4"],
+    "2026-r17-race": ["C3", "C4", "C5"],
+    "2026-r18-race": ["C2", "C3", "C4"]
+  }
+}

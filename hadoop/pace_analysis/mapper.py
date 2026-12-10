@@ -27,6 +27,11 @@ def main() -> None:
         session_id = record.get("session_id")
         lap_number = record.get("lap_number")
         lap_end = record.get("lap_end_s")
+        if (strategy and session_id and record.get("team_id") and lap_number == 1
+                and record.get("stint") == 1 and record.get("compound") in {"SOFT", "MEDIUM", "HARD"}):
+            emit("strategy_start", session_id, record["team_id"], record["entrant_id"], "-", {
+                "compound": record["compound"],
+            })
         if strategy and session_id and lap_number and lap_end is not None and isfinite(lap_end):
             emit("strategy_rejoin", session_id, "-", f"{int(lap_number):04d}", "-", {
                 "lap": lap_number, "driver": record["driver_number"], "end_s": lap_end,
@@ -58,8 +63,17 @@ def main() -> None:
         if (strategy and lap_number and compound in {"SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"}
                 and tire_age and tire_age > 0 and isfinite(tire_age) and lap_time_s > 0 and isfinite(lap_time_s)):
             bucket = (lap_number - 1) // 5
-            emit("strategy_pace", session_id, team_id, compound, f"{int(tire_age):03d}:{bucket:03d}",
+            age_phase = f"{int(tire_age):03d}:{bucket:03d}"
+            emit("strategy_pace", session_id, team_id, compound, age_phase,
                  {"age": tire_age, "lap": lap_number, "lap_time_s": lap_time_s})
+            sectors = {}
+            for number in (1, 2, 3):
+                value = record.get(f"sector_{number}_s")
+                if type(value) in (int, float) and isfinite(value) and value > 0:
+                    sectors[f"s{number}"] = value
+            if sectors:
+                emit("strategy_sector", session_id, team_id, compound, age_phase,
+                     {"age": tire_age, "phase": bucket, **sectors})
         if compound and tire_age is not None:
             emit(
                 "tire_age",

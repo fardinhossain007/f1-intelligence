@@ -1,0 +1,35 @@
+{
+  "2026-r13-race": {
+    "observed_on": "2026-09-06",
+    "source": "https://www.referencelap.racing/seasons/2026/events/13",
+    "drivers": {
+      "VER": {"tyres": ["SOFT", "MEDIUM", "HARD"], "stops": [28], "first_stop_status": "VSC", "prior_red_flag": true},
+      "LAW": {"tyres": ["MEDIUM", "HARD", "MEDIUM"], "stops": [12], "first_stop_status": "green", "prior_red_flag": true}
+    }
+  },
+  "2026-r15-race": {
+    "observed_on": "2026-09-26",
+    "source": "https://www.referencelap.racing/seasons/2026/events/15",
+    "drivers": {
+      "HAD": {"tyres": ["SOFT", "MEDIUM"], "stops": [31], "first_stop_status": "SC"},
+      "VER": {"tyres": ["MEDIUM", "SOFT"], "stops": [31], "first_stop_status": "SC"}
+    }
+  },
+  "2026-r17-race": {
+    "observed_on": "2026-10-11",
+    "source": "https://www.referencelap.racing/seasons/2026/events/17",
+    "drivers": {
+      "VER": {"tyres": ["SOFT", "MEDIUM"], "stops": [32], "first_stop_status": "green"},
+      "HAD": {"tyres": ["MEDIUM", "SOFT"], "stops": [33], "first_stop_status": "green"}
+    }
+  },
+  "2026-r18-race": {
+    "observed_on": "2026-10-25",
+    "source": "https://www.referencelap.racing/seasons/2026/events/18",
+    "pit_timing_source": "https://www.formula1.com/en/results/2026/races/1297/united-states/pit-stop-summary",
+    "drivers": {
+      "VER": {"tyres": ["SOFT", "SOFT", "MEDIUM"], "stops": [13, 31], "first_stop_status": "green"},
+      "HAD": {"tyres": ["SOFT", "HARD"], "stops": [25], "first_stop_status": "green"}
+    }
+  }
+}

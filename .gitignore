@@ -12,3 +12,4 @@ __pycache__/
 /data/hadoop_ready/
 /dashboard/data/archive_dashboard.*
 /dashboard/data/telemetry/
+/dashboard/data/.hadoop-versions/

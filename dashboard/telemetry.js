@@ -22,7 +22,7 @@ const telemetryView = (() => {
   function loadRace(id) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = `data/telemetry/${id}.js`;
+      script.src = `data/published/telemetry/${id}.js`;
       script.onload = async () => {
         try {
           const encoded = bundles[id];

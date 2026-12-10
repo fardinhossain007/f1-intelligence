@@ -1,0 +1,31 @@
+{
+  "session_id": "2026-r17-race",
+  "circuit": 61,
+  "scheduled_start_utc": "2026-10-11T12:00:00Z",
+  "cutoff_utc": "2026-10-11T11:30:00Z",
+  "race_laps": 62,
+  "sources": {
+    "sets": "https://coffeecornermotorsport.com/wp-content/uploads/2026/10/17-sg26-racesets.webp",
+    "weekend_report": "https://coffeecornermotorsport.com/singapore-grand-prix-2026-tyre-strategy/",
+    "grid": "https://www.fia.com/system/files/decision-document/2026_singapore_grand_prix_-_final_starting_grid.pdf",
+    "rules": "https://tracinginsights.com/fia-docs/regulations/2026/sporting/b6-3"
+  },
+  "evidence_utc": {"sets_and_weekend_report": "2026-10-10T21:14:00Z", "grid": "2026-10-11T11:01:00Z"},
+  "forecast": {"scenario": "Dry at lights out", "track_c": 38, "slick_long_run_quality": "limited"},
+  "allocation": {"HARD": "C3", "MEDIUM": "C4", "SOFT": "C5"},
+  "mandatory_race_compounds": ["HARD", "MEDIUM"],
+  "green_pit_loss_s": 22,
+  "supplier_preferred_start": "SOFT",
+  "supplier_two_stop_deficit_s": 10,
+  "drivers": {
+    "VER": {"grid": 1, "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 1}, "used": {"HARD": 0, "MEDIUM": 1, "SOFT": 3}},
+    "HAD": {"grid": "pit lane", "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 3}, "used": {"HARD": 0, "MEDIUM": 2, "SOFT": 0}}
+  },
+  "nearby_rivals_fresh_softs": {"LEC": 0, "HAM": 0, "ANT": 0},
+  "references": [
+    {"tyres": ["SOFT", "MEDIUM"], "window": [26, 32], "basis": "Pirelli"},
+    {"tyres": ["SOFT", "HARD"], "window": [23, 29], "basis": "Pirelli"},
+    {"tyres": ["MEDIUM", "HARD"], "window": [25, 31], "basis": "Pirelli"},
+    {"tyres": ["MEDIUM", "SOFT"], "window": [28, 34], "basis": "Published analyst scenario"}
+  ]
+}

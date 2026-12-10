@@ -240,13 +240,13 @@ def compute_strategies(
     return results
 
 
-def run_with_spark(pilot_dir: Path, out_path: Path, target_season: int | None, pit_loss_s: float,
+def run_with_spark(archive: Path, out_path: Path, target_season: int | None, pit_loss_s: float,
                    forecast_target: dict | None = None) -> None:
     from pyspark.sql import SparkSession
 
     spark = SparkSession.builder.appName("f1-strategy-replay").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
-    input_uri = pilot_dir.resolve().as_uri()
+    input_uri = archive.resolve().as_uri()
 
     sessions = [r.asDict() for r in spark.read.json(f"{input_uri}/sessions.jsonl").collect()]
     entrants_df = spark.read.json(f"{input_uri}/entrants.jsonl").collect()
@@ -296,27 +296,27 @@ def write_report(out_path, engine, results, forecast_target):
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
-def run_local_fallback(pilot_dir: Path, out_path: Path, target_season: int | None, pit_loss_s: float,
+def run_local_fallback(archive: Path, out_path: Path, target_season: int | None, pit_loss_s: float,
                        forecast_target: dict | None = None) -> None:
     def load_jsonl(p: Path) -> list[dict]:
         return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
 
-    sessions = load_jsonl(pilot_dir / "sessions.jsonl")
+    sessions = load_jsonl(archive / "sessions.jsonl")
     entrants_by_session: dict[str, dict[str, dict]] = defaultdict(dict)
-    for d in load_jsonl(pilot_dir / "entrants.jsonl"):
+    for d in load_jsonl(archive / "entrants.jsonl"):
         entrants_by_session[d["session_id"]][d["entrant_id"]] = d
 
     laps_by_session: dict[str, list[dict]] = defaultdict(list)
-    for f in sorted((pilot_dir / "laps").glob("*.jsonl")):
+    for f in sorted((archive / "laps").glob("*.jsonl")):
         for d in load_jsonl(f):
             laps_by_session[d["session_id"]].append(d)
 
     pits_by_session: dict[str, list[dict]] = defaultdict(list)
-    for d in load_jsonl(pilot_dir / "pit_visits.jsonl"):
+    for d in load_jsonl(archive / "pit_visits.jsonl"):
         pits_by_session[d["session_id"]].append(d)
 
     conds_by_session: dict[str, list[dict]] = defaultdict(list)
-    for d in load_jsonl(pilot_dir / "conditions.jsonl"):
+    for d in load_jsonl(archive / "conditions.jsonl"):
         conds_by_session[d["session_id"]].append(d)
 
     results = compute_strategies(
@@ -331,7 +331,7 @@ def run_local_fallback(pilot_dir: Path, out_path: Path, target_season: int | Non
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Spark Strategy Replay modeling.")
-    parser.add_argument("--pilot-dir", type=Path, default=repo_root / "data/pilot")
+    parser.add_argument("--archive", type=Path, default=repo_root / "data/hadoop_ready")
     parser.add_argument("--out", type=Path, default=repo_root / "spark/out/strategy_replay.json")
     parser.add_argument("--target-season", type=int, help="Target season, defaulting to the latest in the dataset.")
     parser.add_argument("--forecast-target", type=Path, help="Published pre-race metadata for a target outside the race archive.")
@@ -346,13 +346,13 @@ def main() -> int:
         parser.error("Forecast cutoff must be on or before the scheduled race start")
 
     if args.local_fallback:
-        run_local_fallback(args.pilot_dir, args.out, args.target_season, args.pit_loss, forecast_target)
+        run_local_fallback(args.archive, args.out, args.target_season, args.pit_loss, forecast_target)
     else:
         try:
-            run_with_spark(args.pilot_dir, args.out, args.target_season, args.pit_loss, forecast_target)
+            run_with_spark(args.archive, args.out, args.target_season, args.pit_loss, forecast_target)
         except ImportError:
             print("PySpark not installed; running local fallback.")
-            run_local_fallback(args.pilot_dir, args.out, args.target_season, args.pit_loss, forecast_target)
+            run_local_fallback(args.archive, args.out, args.target_season, args.pit_loss, forecast_target)
     return 0
 
 

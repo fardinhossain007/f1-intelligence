@@ -1,0 +1,708 @@
+{
+  "race_training_cutoff_utc": "2026-10-23T00:00:00+00:00",
+  "race_day_cutoff_utc": "2026-10-25T19:30:00+00:00",
+  "target": "2026-r18-race",
+  "historical_races": [
+    "2021-r17-race",
+    "2022-r19-race",
+    "2023-r18-race",
+    "2024-r19-race",
+    "2025-r19-race"
+  ],
+  "season_training_races": [
+    "2026-r01-race",
+    "2026-r02-race",
+    "2026-r03-race",
+    "2026-r04-race",
+    "2026-r05-race",
+    "2026-r06-race",
+    "2026-r07-race",
+    "2026-r08-race",
+    "2026-r09-race",
+    "2026-r10-race",
+    "2026-r11-race",
+    "2026-r12-race",
+    "2026-r13-race",
+    "2026-r14-race",
+    "2026-r15-race",
+    "2026-r16-race",
+    "2026-r17-race"
+  ],
+  "development_races": [
+    "2026-r05-race",
+    "2026-r06-race",
+    "2026-r07-race",
+    "2026-r08-race",
+    "2026-r09-race",
+    "2026-r10-race",
+    "2026-r11-race",
+    "2026-r12-race",
+    "2026-r13-race",
+    "2026-r15-race",
+    "2026-r17-race"
+  ],
+  "training_quality": {
+    "2021-r17-race": {
+      "eligible": 883,
+      "gross_away_from_median": 0,
+      "retained": 883
+    },
+    "2022-r19-race": {
+      "eligible": 743,
+      "gross_away_from_median": 0,
+      "retained": 743
+    },
+    "2023-r18-race": {
+      "eligible": 881,
+      "gross_away_from_median": 1,
+      "retained": 880
+    },
+    "2024-r03-race": {
+      "eligible": 851,
+      "gross_away_from_median": 0,
+      "retained": 851
+    },
+    "2024-r04-race": {
+      "eligible": 756,
+      "gross_away_from_median": 6,
+      "retained": 750
+    },
+    "2024-r05-race": {
+      "eligible": 739,
+      "gross_away_from_median": 0,
+      "retained": 739
+    },
+    "2024-r06-race": {
+      "eligible": 915,
+      "gross_away_from_median": 0,
+      "retained": 915
+    },
+    "2024-r08-race": {
+      "eligible": 1168,
+      "gross_away_from_median": 2,
+      "retained": 1166
+    },
+    "2024-r09-race": {
+      "eligible": 251,
+      "gross_away_from_median": 1,
+      "retained": 250
+    },
+    "2024-r10-race": {
+      "eligible": 1192,
+      "gross_away_from_median": 0,
+      "retained": 1192
+    },
+    "2024-r11-race": {
+      "eligible": 1240,
+      "gross_away_from_median": 0,
+      "retained": 1240
+    },
+    "2024-r12-race": {
+      "eligible": 640,
+      "gross_away_from_median": 17,
+      "retained": 623
+    },
+    "2024-r13-race": {
+      "eligible": 1228,
+      "gross_away_from_median": 0,
+      "retained": 1228
+    },
+    "2024-r14-race": {
+      "eligible": 725,
+      "gross_away_from_median": 0,
+      "retained": 725
+    },
+    "2024-r15-race": {
+      "eligible": 1350,
+      "gross_away_from_median": 0,
+      "retained": 1350
+    },
+    "2024-r16-race": {
+      "eligible": 914,
+      "gross_away_from_median": 0,
+      "retained": 914
+    },
+    "2024-r17-race": {
+      "eligible": 852,
+      "gross_away_from_median": 0,
+      "retained": 852
+    },
+    "2024-r18-race": {
+      "eligible": 1097,
+      "gross_away_from_median": 0,
+      "retained": 1097
+    },
+    "2024-r19-race": {
+      "eligible": 852,
+      "gross_away_from_median": 0,
+      "retained": 852
+    },
+    "2025-r01-race": {
+      "eligible": 34,
+      "gross_away_from_median": 2,
+      "retained": 32
+    },
+    "2025-r02-race": {
+      "eligible": 942,
+      "gross_away_from_median": 0,
+      "retained": 942
+    },
+    "2025-r03-race": {
+      "eligible": 989,
+      "gross_away_from_median": 0,
+      "retained": 989
+    },
+    "2025-r06-race": {
+      "eligible": 478,
+      "gross_away_from_median": 0,
+      "retained": 478
+    },
+    "2025-r08-race": {
+      "eligible": 1165,
+      "gross_away_from_median": 0,
+      "retained": 1165
+    },
+    "2025-r09-race": {
+      "eligible": 980,
+      "gross_away_from_median": 0,
+      "retained": 980
+    },
+    "2025-r10-race": {
+      "eligible": 1154,
+      "gross_away_from_median": 0,
+      "retained": 1154
+    },
+    "2025-r11-race": {
+      "eligible": 984,
+      "gross_away_from_median": 0,
+      "retained": 984
+    },
+    "2025-r12-race": {
+      "eligible": 124,
+      "gross_away_from_median": 15,
+      "retained": 109
+    },
+    "2025-r13-race": {
+      "eligible": 532,
+      "gross_away_from_median": 3,
+      "retained": 529
+    },
+    "2025-r14-race": {
+      "eligible": 1275,
+      "gross_away_from_median": 0,
+      "retained": 1275
+    },
+    "2025-r15-race": {
+      "eligible": 977,
+      "gross_away_from_median": 0,
+      "retained": 977
+    },
+    "2025-r16-race": {
+      "eligible": 878,
+      "gross_away_from_median": 0,
+      "retained": 878
+    },
+    "2025-r17-race": {
+      "eligible": 775,
+      "gross_away_from_median": 4,
+      "retained": 771
+    },
+    "2025-r18-race": {
+      "eligible": 1106,
+      "gross_away_from_median": 1,
+      "retained": 1105
+    },
+    "2025-r19-race": {
+      "eligible": 898,
+      "gross_away_from_median": 0,
+      "retained": 898
+    },
+    "2026-r01-race": {
+      "eligible": 809,
+      "gross_away_from_median": 3,
+      "retained": 806
+    },
+    "2026-r02-race": {
+      "eligible": 719,
+      "gross_away_from_median": 2,
+      "retained": 717
+    },
+    "2026-r03-race": {
+      "eligible": 889,
+      "gross_away_from_median": 1,
+      "retained": 888
+    },
+    "2026-r04-race": {
+      "eligible": 772,
+      "gross_away_from_median": 1,
+      "retained": 771
+    },
+    "2026-r05-race": {
+      "eligible": 890,
+      "gross_away_from_median": 3,
+      "retained": 887
+    },
+    "2026-r06-race": {
+      "eligible": 1137,
+      "gross_away_from_median": 16,
+      "retained": 1121
+    },
+    "2026-r07-race": {
+      "eligible": 1002,
+      "gross_away_from_median": 2,
+      "retained": 1000
+    },
+    "2026-r08-race": {
+      "eligible": 1123,
+      "gross_away_from_median": 3,
+      "retained": 1120
+    },
+    "2026-r09-race": {
+      "eligible": 666,
+      "gross_away_from_median": 1,
+      "retained": 665
+    },
+    "2026-r10-race": {
+      "eligible": 656,
+      "gross_away_from_median": 2,
+      "retained": 654
+    },
+    "2026-r11-race": {
+      "eligible": 1219,
+      "gross_away_from_median": 0,
+      "retained": 1219
+    },
+    "2026-r12-race": {
+      "eligible": 1079,
+      "gross_away_from_median": 15,
+      "retained": 1064
+    },
+    "2026-r13-race": {
+      "eligible": 851,
+      "gross_away_from_median": 2,
+      "retained": 849
+    },
+    "2026-r14-race": {
+      "eligible": 939,
+      "gross_away_from_median": 3,
+      "retained": 936
+    },
+    "2026-r15-race": {
+      "eligible": 704,
+      "gross_away_from_median": 1,
+      "retained": 703
+    },
+    "2026-r16-race": {
+      "eligible": 623,
+      "gross_away_from_median": 47,
+      "retained": 576
+    },
+    "2026-r17-race": {
+      "eligible": 1016,
+      "gross_away_from_median": 0,
+      "retained": 1016
+    }
+  },
+  "transfer_dev_results": {
+    "0.25": 0.27950684775539597,
+    "0.5": 0.28004712862757725,
+    "0.75": 0.280797538894426,
+    "1.0": 0.2817695011397161
+  },
+  "transfer_weight": 0.25,
+  "practice_level_weight": 0.4,
+  "practice_wear_weight": 0,
+  "prior_practice_race_bridges": 11,
+  "practice_audit": {
+    "pace": {
+      "S1": {
+        "practice_s": 26.822,
+        "bridged_s": 27.082469195989773,
+        "unadjusted_s": 27.087956537733962,
+        "applied_s": -0.0021949366976755868
+      },
+      "S2": {
+        "practice_s": 39.764,
+        "bridged_s": 40.61795852212032,
+        "unadjusted_s": 40.299047352615084,
+        "applied_s": 0.12756446780209388
+      },
+      "S3": {
+        "practice_s": 34.036,
+        "bridged_s": 34.35260955765974,
+        "unadjusted_s": 33.36222469459442,
+        "applied_s": 0.3961539452261292
+      }
+    },
+    "wear": {
+      "S1/C2": {
+        "runs": 23,
+        "timings": 113,
+        "slope": -0.045999999999998896,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S1/C3": {
+        "runs": 27,
+        "timings": 151,
+        "slope": -0.01405714285714155,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S1/C4": {
+        "runs": 26,
+        "timings": 168,
+        "slope": 0.023499567099566507,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S2/C2": {
+        "runs": 23,
+        "timings": 113,
+        "slope": -0.004815789473682758,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S2/C3": {
+        "runs": 27,
+        "timings": 151,
+        "slope": 0.012500000000001323,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S2/C4": {
+        "runs": 26,
+        "timings": 168,
+        "slope": 0.048035714285714265,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S3/C2": {
+        "runs": 23,
+        "timings": 113,
+        "slope": -0.006315789473683986,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S3/C3": {
+        "runs": 27,
+        "timings": 151,
+        "slope": 0.004850427350428016,
+        "applied_s_per_age_lap": 0.0
+      },
+      "S3/C4": {
+        "runs": 26,
+        "timings": 168,
+        "slope": 0.06456403508771998,
+        "applied_s_per_age_lap": 0.0
+      }
+    }
+  },
+  "target_geometry": {
+    "mean_speed_kmh": 191.681786565957,
+    "low_speed_share": 0.17651121383023413,
+    "high_speed_share": 0.36431893791121905,
+    "braking_events_per_km": 1.8417065475546623,
+    "slow_traction_share": 0.09931501081172368,
+    "longest_fast_zone_km": 0.82
+  },
+  "target_practice": {
+    "sector_rows": 1950,
+    "timings": 1950,
+    "sessions": [
+      "openf1-11389",
+      "openf1-11390",
+      "openf1-11391"
+    ]
+  },
+  "supported_season_compounds": {
+    "C1": {
+      "laps": 727,
+      "age_max": 36,
+      "races": 2
+    },
+    "C2": {
+      "laps": 3897,
+      "age_max": 54,
+      "races": 8
+    },
+    "C3": {
+      "laps": 3766,
+      "age_max": 50,
+      "races": 14
+    },
+    "C4": {
+      "laps": 4496,
+      "age_max": 59,
+      "races": 15
+    },
+    "C5": {
+      "laps": 2106,
+      "age_max": 60,
+      "races": 9
+    }
+  },
+  "briefing_sha256": "930545dd287b192a879f4f9486fc8bdf58bf89118ea612dc3e8e54e35d8ecb16",
+  "historical_nominations": {
+    "2021-r17-race": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "2022-r19-race": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "2023-r18-race": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "2024-r19-race": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "2025-r19-race": [
+      "C1",
+      "C3",
+      "C4"
+    ]
+  },
+  "models": {
+    "Austin history": {
+      "coefficients": {
+        "S1": [
+          27.021255104303208,
+          -1.1166360600275176,
+          0.616998326045115,
+          -0.17458970867848003,
+          0.34995011435349427,
+          0.06670143343075577,
+          -0.22705003071253615,
+          0.0,
+          -0.18904854369225949
+        ],
+        "S2": [
+          40.27181841977122,
+          -1.1863451698621788,
+          0.5201363163328558,
+          -0.09921967636649488,
+          0.41283138846600714,
+          0.027228932843861783,
+          -0.31846741248496996,
+          0.0,
+          -0.24442584686268512
+        ],
+        "S3": [
+          33.43759861524703,
+          -1.314038079350082,
+          0.5394886913761141,
+          0.05498168827787961,
+          0.08022853257305308,
+          -0.07537392065261395,
+          -0.04125985652712268,
+          0.0,
+          -0.3498619609664006
+        ]
+      },
+      "wear_s_per_age_lap": {
+        "S1": {
+          "C1": 0.0042433604351119454,
+          "C2": 0.0026099757847216068,
+          "C3": 2.3647759946203438e-05,
+          "C4": 0.0008298780608329198,
+          "C5": 0.0017515595546846775
+        },
+        "S2": {
+          "C1": 0.019869420215483213,
+          "C2": 0.016243724641316775,
+          "C3": 0.02079293127967955,
+          "C4": 0.016399402199862946,
+          "C5": 0.01666033598553205
+        },
+        "S3": {
+          "C1": 0.023817226973462773,
+          "C2": 0.01677621327243474,
+          "C3": 0.01919444648430698,
+          "C4": 0.01671629144822361,
+          "C5": 0.017387313222369694
+        }
+      }
+    },
+    "All earlier 2026 races": {
+      "coefficients": {
+        "S1": [
+          27.021255104303208,
+          -1.1166360600275176,
+          0.616998326045115,
+          -0.17458970867848003,
+          0.34995011435349427,
+          0.06670143343075577,
+          -0.22705003071253615,
+          0.0,
+          -0.18904854369225949
+        ],
+        "S2": [
+          40.27181841977122,
+          -1.1863451698621788,
+          0.5201363163328558,
+          -0.09921967636649488,
+          0.41283138846600714,
+          0.027228932843861783,
+          -0.31846741248496996,
+          0.0,
+          -0.24442584686268512
+        ],
+        "S3": [
+          33.43759861524703,
+          -1.314038079350082,
+          0.5394886913761141,
+          0.05498168827787961,
+          0.08022853257305308,
+          -0.07537392065261395,
+          -0.04125985652712268,
+          0.0,
+          -0.3498619609664006
+        ]
+      },
+      "wear_s_per_age_lap": {
+        "S1": {
+          "C1": 0.0042433604351119454,
+          "C2": 0.002294197404796119,
+          "C3": 0,
+          "C4": 0.0006989804972103073,
+          "C5": 0.001590724283120123
+        },
+        "S2": {
+          "C1": 0.019869420215483213,
+          "C2": 0.01453391895758653,
+          "C3": 0.020079509624747256,
+          "C4": 0.015683854935586487,
+          "C5": 0.015767146098002126
+        },
+        "S3": {
+          "C1": 0.023817226973462773,
+          "C2": 0.015010358122950105,
+          "C3": 0.018535870086772967,
+          "C4": 0.015986917507097614,
+          "C5": 0.016455148807737092
+        }
+      }
+    },
+    "Similar-circuit 2026 races": {
+      "coefficients": {
+        "S1": [
+          27.021255104303208,
+          -1.1166360600275176,
+          0.616998326045115,
+          -0.17458970867848003,
+          0.34995011435349427,
+          0.06670143343075577,
+          -0.22705003071253615,
+          0.0,
+          -0.18904854369225949
+        ],
+        "S2": [
+          40.27181841977122,
+          -1.1863451698621788,
+          0.5201363163328558,
+          -0.09921967636649488,
+          0.41283138846600714,
+          0.027228932843861783,
+          -0.31846741248496996,
+          0.0,
+          -0.24442584686268512
+        ],
+        "S3": [
+          33.43759861524703,
+          -1.314038079350082,
+          0.5394886913761141,
+          0.05498168827787961,
+          0.08022853257305308,
+          -0.07537392065261395,
+          -0.04125985652712268,
+          0.0,
+          -0.3498619609664006
+        ]
+      },
+      "wear_s_per_age_lap": {
+        "S1": {
+          "C1": 0.0042433604351119454,
+          "C2": 0.0022731792487301027,
+          "C3": 0,
+          "C4": 0.0006631956190896034,
+          "C5": 0.0015334022880071493
+        },
+        "S2": {
+          "C1": 0.019869420215483213,
+          "C2": 0.014420114577718333,
+          "C3": 0.019942690421816057,
+          "C4": 0.015488238065928323,
+          "C5": 0.015448811532021071
+        },
+        "S3": {
+          "C1": 0.023817226973462773,
+          "C2": 0.014892823100031169,
+          "C3": 0.018409569045646796,
+          "C4": 0.015787520689729332,
+          "C5": 0.016122923646550286
+        }
+      }
+    },
+    "Similar races + Austin practice": {
+      "coefficients": {
+        "S1": [
+          27.01906016760553,
+          -1.1166360600275176,
+          0.616998326045115,
+          -0.17458970867848003,
+          0.34995011435349427,
+          0.06670143343075577,
+          -0.22705003071253615,
+          0.0,
+          -0.18904854369225949
+        ],
+        "S2": [
+          40.39938288757332,
+          -1.1863451698621788,
+          0.5201363163328558,
+          -0.09921967636649488,
+          0.41283138846600714,
+          0.027228932843861783,
+          -0.31846741248496996,
+          0.0,
+          -0.24442584686268512
+        ],
+        "S3": [
+          33.833752560473165,
+          -1.314038079350082,
+          0.5394886913761141,
+          0.05498168827787961,
+          0.08022853257305308,
+          -0.07537392065261395,
+          -0.04125985652712268,
+          0.0,
+          -0.3498619609664006
+        ]
+      },
+      "wear_s_per_age_lap": {
+        "S1": {
+          "C1": 0.0042433604351119454,
+          "C2": 0.0022731792487301027,
+          "C3": 0.0,
+          "C4": 0.0006631956190896034,
+          "C5": 0.0015334022880071493
+        },
+        "S2": {
+          "C1": 0.019869420215483213,
+          "C2": 0.014420114577718333,
+          "C3": 0.019942690421816057,
+          "C4": 0.015488238065928323,
+          "C5": 0.015448811532021071
+        },
+        "S3": {
+          "C1": 0.023817226973462773,
+          "C2": 0.014892823100031169,
+          "C3": 0.018409569045646796,
+          "C4": 0.015787520689729332,
+          "C5": 0.016122923646550286
+        }
+      }
+    }
+  }
+}

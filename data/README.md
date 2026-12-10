@@ -1,6 +1,6 @@
-# Two-race data pilot
+# Race data preparation
 
-The [pilot package](pilot) contains normalized FastF1 records for Bahrain and Melbourne 2024. The data was loaded from a working copy of the local cache with FastF1 offline mode enabled and direct socket connections blocked.
+The normalized archive combines cached FastF1 records with OpenF1 coverage. The submitted Hadoop outputs cover 131 races from 2021 through Singapore 2026.
 
 | File | Contents |
 |---|---|
@@ -9,49 +9,21 @@ The [pilot package](pilot) contains normalized FastF1 records for Bahrain and Me
 | `entrants.jsonl` | Teams and drivers in each race. Join on `entrant_id` or scope team choices by `session_id`. |
 | `pit_visits.jsonl` | Pit entry and plausible paired exit, with lap track status and an explicit unpaired state. |
 | `conditions.jsonl` | Weather observations and track-status changes, identified by `kind`. |
-| `manifest.json` | Record counts, checksums, clean-lap coverage by team, and reference stint and pit calculations. |
+| `coverage.json` | Race calendar, normalized record counts, feed coverage and request status. |
 
-The pilot uses JSON Lines so Hadoop Streaming can read one lap per line. Upload the two files in `pilot/laps` to the job input directory. Keep the lookup tables and manifest beside the input directory for downstream joins and checks. Group laps by `session_id`, `entrant_id`, and `stint` to build the stint table. Use `clean_lap` to test pace eligibility and retain the excluded rows when measuring coverage. FastF1's normalized lap rows may differ from the cached feed's raw fields because FastF1 reconciles session information while loading.
+Hadoop Streaming reads one lap per line. Keep the lookup tables next to the lap directory for downstream joins. Group laps by `session_id`, `entrant_id`, and `stint` for the stint table. Use `clean_lap` for pace eligibility and retain the excluded rows when measuring coverage.
 
 - All fields ending in `_s` are in seconds. Session-relative timestamps use `session_clock_origin_utc` from the session record. Fields ending in `_utc` are ISO 8601 timestamps with a UTC offset.
 - Pit-lane elapsed time is exit minus entry. For strategy, estimate the time lost relative to staying on track separately.
-- The exporter reads telemetry to recover the FastF1 clock origin. The pilot package contains lap and timing records. Use the archive mode to export telemetry.
-
-## Reproduce on the Mac
-
-Use Python 3.12 and the pinned dependencies. From the project directory:
-
-```sh
-pilot_tmp=$(mktemp -d)
-python3.12 -m venv "$pilot_tmp/venv"
-"$pilot_tmp/venv/bin/pip" install -r data/requirements-hadoop.txt
-mkdir -p "$pilot_tmp/cache/2024"
-cp -c f1_cache/fastf1_http_cache.sqlite "$pilot_tmp/cache/"
-cp -R f1_cache/2024/2024-03-02_Bahrain_Grand_Prix f1_cache/2024/2024-03-24_Australian_Grand_Prix "$pilot_tmp/cache/2024/"
-"$pilot_tmp/venv/bin/python" data/prepare_hadoop.py --pilot --cache "$pilot_tmp/cache" --output "$pilot_tmp/pilot"
-```
-
-## Export race history for Strategy Replay
-
-With FastF1 and pandas installed as above, run from the project directory:
-
-```sh
-python data/prepare_hadoop.py --cache f1_cache --years 2022 2023 2024 2025 \
-  --events "Bahrain Grand Prix" "Australian Grand Prix" \
-  --output data/strategy_replay
-```
-
-The exporter reads from the cache by default. Check `data/strategy_replay/coverage.json` for eight sessions. Use 2022–2024 as historical evidence and reserve each 2025 edition for evaluation. The same tables carry both sets of records, and the strategy code needs to enforce the cutoff when selecting model inputs.
-
 ## Full Hadoop archive and Austin 2026 cutoff
 
-The archive covers Formula 1 race sessions from 2018 until the start of the October 23–25, 2026 Austin weekend. The pipeline filters the calendar before opening any race session, explicitly excludes Austin 2026, and ignores all later dates. Historical Austin races are eligible. The Austin 2026 target can be defined separately with published pre-race metadata, such as circuit and scheduled distance.
+The exporter supports Formula 1 race sessions from 2018 until the start of the October 23–25, 2026 Austin weekend. The pipeline filters the calendar before opening any race session, explicitly excludes Austin 2026, and ignores all later dates. Historical Austin races are eligible. The Austin 2026 target can be defined separately with published pre-race metadata, such as circuit and scheduled distance.
 
 The output defaults to `data/hadoop_ready/`. Hadoop Streaming reads `laps/*.jsonl`. The side tables contain sessions, driver and team results, pit visits, conditions, and race-control messages. Car and position samples are stored separately in compressed Parquet, partitioned by season and session ID. Sample timestamps are in UTC with microsecond precision, and elapsed-time columns ending in `_us` use microseconds. Use Spark to read the Parquet files. The two race-processing jobs take only the lap directory as input.
 
-`coverage.json` records the race calendar, exported counts, missing feeds, and paused requests. Completed races are checkpointed. The original two-race pilot and new archive have separate output directories.
+`coverage.json` records the race calendar, exported counts, missing feeds, and paused requests. Completed races are checkpointed.
 
-The cached baseline is staged on the Ubuntu VM under `~/f1-hadoop-lab/hadoop_ready/` and in HDFS at `/f1/archive/pre-austin-2026/`. The expanded OpenF1 archive is in HDFS at `/f1/archive/pre-austin-2026-openf1/`. Pass its `laps/` subdirectory to Hadoop Streaming to use the expanded dataset. The chapter on Hadoop shows the separate pilot and full archive commands.
+The cached baseline is staged on the Ubuntu VM under `~/f1-hadoop-lab/hadoop_ready/` and in HDFS at `/f1/archive/pre-austin-2026/`. The expanded OpenF1 archive is in HDFS at `/f1/archive/pre-austin-2026-openf1/`. Pass its `laps/` subdirectory to Hadoop Streaming to use the expanded dataset. See the [Hadoop guide](../hadoop/README.md) for the job commands.
 
 ### Prepare from the cache
 

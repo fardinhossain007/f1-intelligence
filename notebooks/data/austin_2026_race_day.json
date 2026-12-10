@@ -1,0 +1,121 @@
+{
+  "session_id": "2026-r18-race",
+  "circuit": 9,
+  "scheduled_start_utc": "2026-10-25T20:00:00Z",
+  "cutoff_utc": "2026-10-25T19:30:00Z",
+  "race_laps": 56,
+  "sources": {
+    "sets": "https://coffeecornermotorsport.com/wp-content/uploads/2026/10/18-us26-racesets.webp",
+    "weekend_report": "https://coffeecornermotorsport.com/united-states-grand-prix-2026-tyre-strategy/",
+    "supplier_practice_assessment": "https://www.formula1.com/en/latest/article/what-the-teams-said-qualifying-in-the-united-states-2026.6m6ZshJA1PBALW8K467AQQ",
+    "grid": "https://www.formula1.com/en/latest/article/official-grid-who-starts-where-for-the-2026-united-states-grand-prix.3eD3xBDo1wI0V0VIWo2wMY",
+    "mandatory_compounds": "https://www.fia.com/system/files/decision-document/2026_united_states_grand_prix_-_competition_notes_-_pirelli_preview.pdf"
+  },
+  "evidence_utc": {
+    "weekend_report": "2026-10-25T07:20:00Z",
+    "supplier_practice_assessment": "2026-10-25T00:50:00Z",
+    "grid": "2026-10-25T19:06:00Z"
+  },
+  "allocation": {
+    "HARD": "C2",
+    "MEDIUM": "C3",
+    "SOFT": "C4"
+  },
+  "mandatory_race_compounds": [
+    "HARD",
+    "MEDIUM"
+  ],
+  "supplier_preferred_start": "SOFT",
+  "preferred_start_basis": "Fresh-Soft launch advantage from P2/P3 and a one-stop plan with a published window. The supplier also reported closely matched Soft and Medium race pace.",
+  "drivers": {
+    "VER": {
+      "grid": 2,
+      "fresh": {
+        "HARD": 1,
+        "MEDIUM": 1,
+        "SOFT": 2
+      },
+      "used": {
+        "HARD": 0,
+        "MEDIUM": 0,
+        "SOFT": 2
+      }
+    },
+    "HAD": {
+      "grid": 3,
+      "fresh": {
+        "HARD": 1,
+        "MEDIUM": 1,
+        "SOFT": 2
+      },
+      "used": {
+        "HARD": 0,
+        "MEDIUM": 0,
+        "SOFT": 2
+      }
+    }
+  },
+  "nearby_rivals_fresh_softs": {
+    "ANT": 0,
+    "LEC": 1
+  },
+  "references": [
+    {
+      "tyres": [
+        "SOFT",
+        "HARD"
+      ],
+      "window": [
+        20,
+        26
+      ],
+      "basis": "Pirelli, joint-fastest modeled one-stop"
+    },
+    {
+      "tyres": [
+        "MEDIUM",
+        "HARD"
+      ],
+      "window": [
+        21,
+        27
+      ],
+      "basis": "Pirelli, joint-fastest modeled one-stop"
+    },
+    {
+      "tyres": [
+        "MEDIUM",
+        "SOFT"
+      ],
+      "window": [
+        26,
+        32
+      ],
+      "basis": "Pirelli, supplier director's alternative"
+    }
+  ],
+  "unwindowed_alternative": [
+    "SOFT",
+    "MEDIUM"
+  ],
+  "high_degradation_alternative": {
+    "tyres": [
+      "SOFT",
+      "MEDIUM",
+      "SOFT"
+    ],
+    "windows": [
+      [
+        16,
+        22
+      ],
+      [
+        35,
+        41
+      ]
+    ],
+    "basis": "Pirelli pre-race strategy estimate"
+  },
+  "training_cutoff_utc": "2026-10-23T00:00:00Z",
+  "green_pit_loss_s": 21.5
+}

@@ -30,28 +30,6 @@ const strategyView = (() => {
     }).join(' ')}`;
   }
 
-  function driverCard(code, data, grid) {
-    const card = document.createElement('article');
-    card.className = 'card';
-    card.append(text('h2', code));
-    if (grid) card.append(text('p', `Starting grid · P${grid}`));
-    const main = text('div', '', 'strategy-plan');
-    main.append(text('h3', 'Dry plan'), text('p', instructions(data.primary)));
-    card.append(main);
-    if (data.alternative) {
-      const alternative = text('div', '', 'strategy-plan');
-      const gap = data.gap_s;
-      const delta = gap === 0 ? 'Same modeled race time.' : `${seconds(Math.abs(gap))} ${gap > 0 ? 'slower' : 'quicker'} over the race, with the teammate’s plan held fixed.`;
-      alternative.append(text('h3', 'Alternative'), text('p', instructions(data.alternative)), text('p', delta));
-      if (data.competitive) alternative.append(text('strong', 'Both plans competitive'));
-      card.append(alternative);
-    }
-    const trigger = text('div', '', 'strategy-plan');
-    trigger.append(text('h3', 'What would change the call?'), text('p', data.decision));
-    card.append(trigger);
-    return card;
-  }
-
   function addSource(parent, label, url) {
     if (!url) return;
     const link = text('a', label);
@@ -61,38 +39,10 @@ const strategyView = (() => {
     parent.append(link);
   }
 
-  function renderForecast(data) {
-    const forecast = data.strategy;
-    const driverTeam = forecast.team;
-    const first = driverTeam.priority;
-    element('priority').textContent = first
-      ? `${first} gets first call if windows overlap · ${driverTeam.priority_reason}`
-      : 'First call is unconfirmed.';
-    element('drivers').replaceChildren(...driverTeam.drivers.map(code =>
-      driverCard(code, driverTeam.plans[code], driverTeam.grid_positions[code])));
-    const weather = forecast.weather;
-    const conditions = element('conditions');
-    if (weather) {
-      const details = [weather.rain_percent != null ? `${weather.rain_percent}% chance of rain` : null,
-        weather.air_c ? `${weather.air_c.join('–')}°C air` : null,
-        weather.track_c != null ? `near ${weather.track_c}°C track` : null].filter(Boolean);
-      conditions.replaceChildren(text('h2', weather.surface), text('p', details.join(' · ')));
-      addSource(conditions, `Forecast issued ${stamp(weather.issued_utc)}`, weather.source);
-    } else {
-      conditions.replaceChildren(text('h2', 'Historical weather context'), text('p',
-        forecast.historical_track_c == null ? 'No pre-cutoff weather forecast or local track temperature available.'
-          : `Median historical race track temperature ${forecast.historical_track_c}°C. Dry plan applies if the track is dry.`));
-    }
-    const fallbacks = document.createElement('details');
-    fallbacks.append(text('summary', 'Mixed and wet conditions'),
-      text('p', 'Mixed · Use intermediates if the track is damp. Switch to slicks when their sector times are consistently faster.'),
-      text('p', 'Wet · Use full wets for standing water when race control allows running. Reassess for intermediates as the track drains.'),
-      text('p', `${forecast.wet_laps} eligible wet or intermediate laps at this circuit. Crossover laps and wet race times are unscored.`));
-    conditions.append(fallbacks);
-
-    element('history-card').hidden = false;
-    element('history-title').textContent = `${data.session.circuit_name} history`;
-    element('history').replaceChildren(...forecast.history.map(year => {
+  function renderHistory(circuit, history) {
+    element('history-card').hidden = !history.length;
+    element('history-title').textContent = `${circuit} history`;
+    element('history').replaceChildren(...history.map(year => {
       const row = document.createElement('tr');
       row.append(...[
         year.season, year.winner, year.grid ?? '—', year.stints.map(s => tyre(s.tyre)).join(' → ') || '—',
@@ -102,58 +52,165 @@ const strategyView = (() => {
       ].map(value => text('td', value)));
       return row;
     }));
-    const evidence = element('evidence-content');
-    const {validation} = forecast;
-    evidence.replaceChildren(
-      text('p', `Race training cutoff ${stamp(forecast.cutoff_utc)} · ${data.session.race_laps} laps · ${seconds(forecast.pit_loss.seconds)} green-flag loss per stop.`),
-      text('p', `One fresh usable set per compound assumed. ${forecast.tyres ? Object.entries(forecast.tyres.allocation).map(([c, code]) => `${tyre(c)} ${code}`).join(' · ') + '. ' : ''}Supported maximum stint lengths ${Object.entries(forecast.stint_caps).map(([c, cap]) => `${tyre(c)} ${cap}`).join(' · ')} laps.`),
-      text('p', `Pit windows are within ${forecast.window_s} modeled second of the displayed strategy, with the teammate’s target stops held fixed. Two-stop windows must be read as a pair.`),
-      text('p', 'Sensitivity varies pit loss by ±3 seconds or one compound’s degradation by ±0.02 seconds per lap of tyre age.'),
-      text('p', forecast.traffic_supported ? 'Rejoin cost uses historical same-lap spacing. Live traffic and starting positions are unknown.' : 'Historical timing is insufficient for a rejoin estimate. No traffic adjustment is applied.'),
-      text('p', `${validation.selected_method === 'ridge' ? 'Ridge' : 'Median pace'} · ${validation.selected_weight}× weight on ${data.session.season} laps · ${forecast.training_laps.toLocaleString()} eligible race laps.`),
-      text('p', 'Close rankings and exact pit windows are sensitive to tyre wear and pit loss. Pace validation measures lap-time error, while untried plans have no observed finish time.')
-    );
-    if (forecast.race_day_cutoff_utc) {
-      evidence.append(text('p', `Weekend evidence cutoff ${stamp(forecast.race_day_cutoff_utc)}.`));
-      for (const code of driverTeam.drivers) {
-        const practice = driverTeam.practice[code];
-        const changes = Object.entries(practice.adjustments_s_per_lap);
-        evidence.append(text('p', changes.length
-          ? `${code} · ${changes.map(([compound, delta]) => `${tyre(compound)} ${delta >= 0 ? '+' : '−'}${seconds(Math.abs(delta))}/lap vs Medium (${practice.matched_laps[compound]} matched laps)`).join(' · ')}`
-          : `${code} · ${practice.sessions.length ? 'Practice checked. No sufficiently matched tyre runs to adjust pace.' : 'No eligible practice data available.'}`));
-      }
+  }
+
+  function selector(label, entries, value, change) {
+    const field = text('label', label, 'filter');
+    const input = document.createElement('select');
+    input.setAttribute('aria-label', label);
+    input.replaceChildren(...entries.map(([key, name]) => new Option(name, key)));
+    input.value = value;
+    input.onchange = () => change(input.value);
+    field.append(input);
+    return field;
+  }
+
+  let edition;
+  let openingKey;
+  let scenarioKey = 'dry';
+
+  function tyreWindowComparison(plan) {
+    const model = plan.windows.map(window => 'laps ' + ranges(window)).join(' / ');
+    const published = plan.pirelli_windows?.map(ref => ref.windows.map(window =>
+      'laps ' + window.join('–')).join(' / ')).join(' or ');
+    return text('p', 'Model window · ' + model + ' | Pirelli reference · ' +
+      (published || 'No published window for this sequence.'), 'note strategy-window-comparison');
+  }
+
+  function renderPirelli(planner) {
+    const panel = element('pirelli');
+    const data = planner.pirelli;
+    if (!data) {
+      panel.replaceChildren(text('p', 'No verified race-day Pirelli data in this release.'));
+      return;
     }
-    const sources = document.createElement('div');
-    sources.className = 'strategy-pickers';
-    addSource(sources, 'Pit-loss estimate', forecast.pit_loss.source);
-    addSource(sources, 'Championship standings', forecast.standings?.source);
-    addSource(sources, 'Official starting grid', forecast.grid?.source);
-    addSource(sources, 'Tyre allocation', forecast.tyres?.source);
-    evidence.append(sources);
-    element('evidence').hidden = false;
+    const compounds = Object.keys(data.allocation);
+    panel.replaceChildren(text('p', compounds.map(compound => data.allocation[compound] + ' ' + tyre(compound)).join(' · ')));
+    addSource(panel, 'Compound nomination', data.allocation_source);
+    const table = document.createElement('table');
+    const header = document.createElement('thead');
+    const body = document.createElement('tbody');
+    function row(values, tag) {
+      const entry = document.createElement('tr');
+      entry.append(...values.map(value => text(tag, value)));
+      return entry;
+    }
+    header.append(row(['Sets after qualifying', ...compounds.map(tyre)], 'th'));
+    for (const code of planner.drivers) {
+      const sets = data.sets[code] || {};
+      body.append(row([code, ...compounds.map(compound =>
+        (sets.fresh?.[compound] ?? 'Unknown') + ' fresh / ' + (sets.used?.[compound] ?? 'unknown') + ' used')], 'td'));
+    }
+    table.append(header, body);
+    panel.append(table);
+    addSource(panel, 'Published set sheet' + (data.sets_issued_utc ? ' · ' + stamp(data.sets_issued_utc) : ''), data.sets_source);
+    panel.append(text('h3', 'Published strategy windows'));
+    for (const reference of data.references) {
+      const window = reference.windows.map(laps => 'laps ' + laps.join('–')).join(' / ');
+      const item = text('p', reference.tyres.map(tyre).join(' → ') + ' · ' + (window || 'Window unavailable') +
+        ' · ' + reference.basis + ' · ');
+      addSource(item, 'Published ' + stamp(reference.issued_utc), reference.source);
+      panel.append(item);
+    }
+  }
+
+  function renderPlanner(planner, refresh) {
+    const branch = planner.branches[openingKey];
+    const scenario = branch.scenarios[scenarioKey];
+    const opening = openingKey.split('/');
+    const conditions = element('conditions');
+    const weather = planner.weather;
+    conditions.replaceChildren(text('h2', planner.mode), text('p', weather
+      ? [weather.surface, weather.rain_percent == null ? '' : weather.rain_percent + '% published chance of rain',
+        weather.air_c ? weather.air_c.join('–') + '°C air' : '', weather.track_c == null ? '' : 'near ' + weather.track_c + '°C track'].filter(Boolean).join(' · ')
+      : 'No dated pre-race weather forecast available.'));
+    if (weather) addSource(conditions, 'Weather issued ' + stamp(weather.issued_utc), weather.source);
+    const controls = text('div', '', 'strategy-pickers');
+    planner.drivers.forEach((code, index) => {
+      const choices = Object.keys(planner.branches).map(key => key.split('/'))
+        .filter(pair => pair[1 - index] === opening[1 - index]).map(pair => [pair[index], tyre(pair[index])]);
+      controls.append(selector(code + ' opening tyre', choices, opening[index], value => {
+        opening[index] = value;
+        openingKey = opening.join('/');
+        refresh();
+      }));
+    });
+    controls.append(selector('What changes the call?', [['dry', 'Dry base plan'],
+      ...Object.entries(branch.scenarios).map(([key, value]) => [key, value.label])], scenarioKey, value => {
+      scenarioKey = value;
+      refresh();
+    }));
+    conditions.append(controls);
+    if (scenario) conditions.append(text('p', scenario.detail));
+    renderPirelli(planner);
+    sectorPaceView.render(element('sector'), planner, branch, scenario);
+    element('priority').textContent = planner.drivers[0] + ' has first call based on the supplied grid order.';
+    element('drivers').replaceChildren(...planner.drivers.map(code => {
+      const card = text('article', '', 'card');
+      const grid = planner.entries[code].grid;
+      card.append(text('h2', code), text('p', 'Starting grid · ' + (typeof grid === 'number' ? 'P' + grid : grid)),
+        text('h3', 'Base plan'), text('p', instructions(branch.base[code])));
+      if (planner.pirelli) card.append(tyreWindowComparison(branch.base[code]));
+      if (scenario) {
+        card.append(text('h3', 'Scenario result'));
+        const plan = scenario.plans?.[code];
+        if (plan && scenario.restart_lap) {
+          card.append(text('p', 'Restart after lap ' + scenario.restart_lap + ' on ' + tyre(plan.tyres[1]) + '.'));
+          for (let index = 1; index < plan.stops.length; index++) {
+            card.append(text('p', 'Pit for ' + tyre(plan.tyres[index + 1]) + ' during laps '
+              + ranges(plan.windows[index]) + ' (target L' + plan.stops[index] + ').'));
+          }
+        } else {
+          card.append(text('p', plan ? instructions(plan) : 'No timed result for this scenario.'));
+          if (plan && planner.pirelli) card.append(tyreWindowComparison(plan));
+        }
+        if (scenario.explanations?.[code]) card.append(text('p', scenario.explanations[code]));
+        const comparison = scenario.comparisons?.[code];
+        if (comparison) card.append(text('p', 'Extending faster in ' + comparison.extend_faster_percent + '% of modeled draws · '
+          + comparison.observations + ' historical observations at the target lap.'));
+      }
+      return card;
+    }));
   }
 
   function renderObserved(data) {
-    element('conditions').replaceChildren();
+    element('conditions').replaceChildren(...(data ? [text('h2', 'Observed race strategy')] : []));
     element('priority').textContent = '';
     element('history-card').hidden = true;
-    element('evidence').hidden = true;
-    const drivers = data?.entrants?.filter(driver => driver.team_id === 'red_bull') || [];
-    element('drivers').replaceChildren(...drivers.map(driver => {
+    element('pirelli-card').hidden = true;
+    element('sector-card').hidden = true;
+    element('drivers').replaceChildren(...(data?.observed_drivers || []).map(driver => {
       const card = text('article', '', 'card');
-      const stops = data.pit_visits.filter(row => row.entrant_id === driver.entrant_id && row.entry_lap != null)
-        .sort((a, b) => a.entry_lap - b.entry_lap);
-      const stints = data.stints.filter(row => row.entrant_id === driver.entrant_id).sort((a, b) => a.stint - b.stint);
-      card.append(text('h2', driver.driver_code), text('p', `Grid ${driver.grid_position ?? '—'} · Finish ${driver.finish_position ?? '—'}`),
-        text('p', stints.map(s => `${tyre(s.compound)} · L${s.start_lap}–${s.end_lap} · ${seconds(s.median_lap_time_s)}`).join(' / ') || 'No stints recorded.'),
-        text('p', `Recorded stops · ${stops.map(stop => `L${stop.entry_lap}`).join(', ') || '—'}`));
+      card.append(text('h2', driver.code), text('p', 'Grid ' + (driver.grid ?? '—') + ' · Finish ' + (driver.finish ?? '—')),
+        text('p', driver.stints.map(s => tyre(s.tyre) + ' · L' + s.start + '–L' + s.end + ' · ' + seconds(s.median_s))
+          .join(' / ') || 'No stints recorded.'),
+        text('p', 'Recorded stops · ' + (driver.stops.map(stop => 'L' + stop).join(', ') || '—')));
       return card;
     }));
   }
 
   function show(data) {
-    if (data?.strategy?.team) renderForecast(data);
-    else renderObserved(data);
+    const forecast = data?.strategy;
+    if (!forecast) {
+      renderObserved(data);
+      return;
+    }
+    const planner = forecast.planner;
+    if (!planner) {
+      renderObserved(null);
+      element('conditions').append(text('p', forecast.planner_unavailable
+        || 'The Experimental planner is unavailable for this edition.'));
+      return;
+    }
+    if (edition !== data.session.session_id) {
+      edition = data.session.session_id;
+      openingKey = planner.default;
+      scenarioKey = 'dry';
+    }
+    renderHistory(data.session.circuit_name, planner.historical_weather || []);
+    element('pirelli-card').hidden = false;
+    element('sector-card').hidden = false;
+    renderPlanner(planner, () => show(data));
   }
   return {show};
 })();

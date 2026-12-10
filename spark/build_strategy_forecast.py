@@ -134,7 +134,7 @@ def practice_effects(weekend, code, session_id, cutoff, predict, team, circuit):
             "adjustments_s_per_lap": adjustments}
 
 
-def build(archive, pace_path, stint_path, target, weekend=()):
+def build(archive, pace_path, stint_path, target, weekend=(), *, allow_observed_target=False):
     cutoff = datetime.fromisoformat(target["forecast_cutoff_utc"])
     scheduled = datetime.fromisoformat(target["scheduled_start_utc"])
     circuit, season, distance = target["fastf1_circuit_key"], target["season"], target["race_laps"]
@@ -146,11 +146,11 @@ def build(archive, pace_path, stint_path, target, weekend=()):
         raise ValueError("Race-day evidence must follow the training cutoff and precede the scheduled start")
     grid = before_cutoff(update.get("grid"), update_cutoff) if update else None
     all_sessions = {session["session_id"]: session for session in rows(archive / "sessions.jsonl")}
-    if target["session_id"] in all_sessions:
+    if target["session_id"] in all_sessions and not allow_observed_target:
         return {"session": target, "completed": True}
     sessions = {sid: {**row, "scheduled_start_utc": datetime.fromisoformat(row["scheduled_start_utc"]).astimezone(timezone.utc).isoformat()}
                 for sid, row in all_sessions.items()
-                if row["session_type"] == "Race" and row["season"] <= season
+                if sid != target["session_id"] and row["session_type"] == "Race" and row["season"] <= season
                 and datetime.fromisoformat(row["scheduled_start_utc"]) < cutoff}
     venue = {sid: row for sid, row in sessions.items() if row["fastf1_circuit_key"] == circuit}
     metrics = [row for row in rows(pace_path) if row["session_id"] in sessions]
@@ -185,6 +185,8 @@ def build(archive, pace_path, stint_path, target, weekend=()):
     rank = {code: index for index, code in enumerate(standings["order"], 1)} if standings else {}
     key = "red_bull"
     drivers = [row for row in entrants[roster_race] if row["team_id"] == key]
+    if allow_observed_target and target.get("verified_roster"):
+        drivers = [{"driver_code": code, "team_name": "Red Bull Racing"} for code in target["verified_roster"]]
     if len(drivers) != 2:
         raise ValueError("Expected two Red Bull drivers in the latest prior race")
     positions = grid["positions"] if grid else {}
@@ -251,7 +253,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("archive", "pace", "stints", "target", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument("--weekend", type=Path, default=Path(__file__).resolve().parents[1] / "dashboard/data/weekend_briefing.js")
+    parser.add_argument("--weekend", type=Path, default=Path(__file__).resolve().parents[1] / "dashboard/data/published/weekend_briefing.js")
     args = parser.parse_args()
     target = select_target(args.target, args.archive)
     weekend = {}

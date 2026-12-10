@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build compact dashboard serving files from Hadoop stint_summary + pilot tables.
-
-Writes:
-  - dashboard/data/pilot_dashboard.js  (for zero-server file:// preview support)
-"""
+"""Build the dashboard's observed race bundle from Hadoop output and archive tables."""
 
 import argparse
 from collections import defaultdict
@@ -52,7 +48,7 @@ def main() -> int:
     parser.add_argument(
         "--stints",
         type=Path,
-        default=repo_root / "hadoop/out/pilot/stints.jsonl",
+        required=True,
         help="Path to Hadoop stint_summary output directory or file.",
     )
     parser.add_argument(
@@ -62,16 +58,10 @@ def main() -> int:
         help="Optional path to Hadoop pace_analysis output directory or file.",
     )
     parser.add_argument(
-        "--strategy",
+        "--archive",
         type=Path,
-        action="append",
-        help="Optional path to a strategy replay report. Repeat for multiple seasons.",
-    )
-    parser.add_argument(
-        "--pilot-dir",
-        type=Path,
-        default=repo_root / "data/pilot",
-        help="Path to pilot JSONL directory.",
+        default=repo_root / "data/hadoop_ready",
+        help="Path to the normalized race archive.",
     )
     parser.add_argument(
         "--out-dir",
@@ -79,30 +69,22 @@ def main() -> int:
         default=repo_root / "dashboard/data",
         help="Output directory for serving files.",
     )
-    parser.add_argument("--bundle-name", choices=("pilot_dashboard", "archive_dashboard"), default="pilot_dashboard")
     args = parser.parse_args()
 
     stints = load_stints(args.stints)
     pace_rows = load_stints(args.pace) if args.pace else []
-    strategy_sessions: dict[str, dict] = {}
-    forecast_targets = []
-    for path in args.strategy or [repo_root / "spark/out/strategy_replay.json"]:
-        if path.exists():
-            report = json.loads(path.read_text(encoding="utf-8"))
-            strategy_sessions.update(report.get("sessions", {}))
-            forecast_targets.extend(report.get("forecast_targets", []))
-    sessions = load_jsonl(args.pilot_dir / "sessions.jsonl")
-    entrants = load_jsonl(args.pilot_dir / "entrants.jsonl")
-    pit_visits = load_jsonl(args.pilot_dir / "pit_visits.jsonl")
-    conditions = load_jsonl(args.pilot_dir / "conditions.jsonl")
-    coverage_path = args.pilot_dir / "coverage.json"
+    sessions = load_jsonl(args.archive / "sessions.jsonl")
+    entrants = load_jsonl(args.archive / "entrants.jsonl")
+    pit_visits = load_jsonl(args.archive / "pit_visits.jsonl")
+    conditions = load_jsonl(args.archive / "conditions.jsonl")
+    coverage_path = args.archive / "coverage.json"
     feed_rows = {}
     if coverage_path.is_file():
         report = json.loads(coverage_path.read_text(encoding="utf-8"))
         feed_rows = {race["session_id"]: race["feed_rows"] for race in report["sessions"]}
 
     laps: list[dict] = []
-    for lap_file in sorted((args.pilot_dir / "laps").glob("*.jsonl")):
+    for lap_file in sorted((args.archive / "laps").glob("*.jsonl")):
         laps.extend(load_jsonl(lap_file))
 
     stints_by_session: dict[str, list[dict]] = defaultdict(list)
@@ -309,22 +291,15 @@ def main() -> int:
             "track_status": track_status,
             "laps": compact_laps,
             "telemetry_available": all(feed_rows.get(sid, {}).get(feed, 0) > 0 for feed in ("car", "position")),
-            "strategy": strategy_sessions.get(sid),
         }
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     bundle = {
         "source": "hadoop_stint_summary",
         "sessions": payload_sessions,
-        "forecast_targets": {
-            f'{target["fastf1_circuit_key"]}:{target["scheduled_start_utc"][:10]}': {
-                "session": target, "strategy": strategy_sessions[target["session_id"]],
-            }
-            for target in forecast_targets if target["session_id"] in strategy_sessions
-        },
     }
 
-    js_path = args.out_dir / f"{args.bundle_name}.js"
+    js_path = args.out_dir / "archive_dashboard.js"
     json_text = json.dumps(bundle, separators=(",", ":"))
     js_path.write_text(f"window.F1_SERVING_DATA = {json_text};\n", encoding="utf-8")
 

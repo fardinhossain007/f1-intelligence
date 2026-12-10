@@ -1,0 +1,59 @@
+{
+  "race_day_files": ["austin_2026_race_day.json", "singapore_2026_race_day.json"],
+  "nominations": "compound_nominations_2026.json",
+  "overrides": {
+    "2026-r18-race": {
+      "name": "Austin",
+      "absolute_sector_model": {
+        "file": "austin_2026_frozen_sector_models.json",
+        "name": "Similar races + Austin practice"
+      },
+      "opening": {"VER": "SOFT", "HAD": "SOFT"},
+      "benchmark": {"VER": {"tyres": ["SOFT", "HARD"], "window": [20, 26]}, "HAD": {"tyres": ["SOFT", "HARD"], "window": [20, 26]}},
+      "pit_loss_basis": "21.5 s clean-air assumption retained from the physical-wear replay",
+      "scenarios": {
+        "control_lap": 22, "vsc_pit_loss_s": 14, "sc_pit_loss_s": 10,
+        "red_flag": {"lap": 22, "rule_source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_06_-_2026-04-28.pdf#page=48"},
+        "early_rain_lap": 14, "late_rain_lap": 38
+      }
+    },
+    "2026-r17-race": {
+      "name": "Singapore",
+      "training_cutoff_utc": "2026-10-09T00:00:00Z",
+      "opening": {"VER": "SOFT", "HAD": "MEDIUM"},
+      "benchmark": {"VER": {"tyres": ["SOFT", "MEDIUM"], "window": [26, 32]}, "HAD": {"tyres": ["MEDIUM", "SOFT"], "window": [28, 34], "basis": "Published analyst pit-lane alternative"}},
+      "pit_loss_basis": "22 s assumption retained from the physical-wear replay"
+    }
+  },
+  "events": [
+    {
+      "name": "Monza", "session_id": "2026-r13-race", "circuit": 39,
+      "scheduled_start_utc": "2026-09-06T13:00:00Z", "race_laps": 53,
+      "training_cutoff_utc": "2026-09-04T00:00:00Z", "cutoff_utc": "2026-09-06T12:30:00Z",
+      "evidence_utc": {"weekend_report": "2026-09-05T22:22:00Z", "grid": "2026-09-06T12:00:00Z"},
+      "sources": {
+        "weekend_report": "https://coffeecornermotorsport.com/italian-grand-prix-2026-tyre-strategy/",
+        "grid": "https://www.formula1.com/en/latest/article/official-grid-who-starts-where-for-the-italian-grand-prix-2026.18oNflCZ6vMKCASJEMERzi"
+      },
+      "allocation": {"HARD": "C3", "MEDIUM": "C4", "SOFT": "C5"}, "mandatory_race_compounds": ["HARD", "MEDIUM"],
+      "green_pit_loss_s": 22, "pit_loss_basis": "22 s replay assumption",
+      "drivers": {"VER": {"grid": 5, "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 1}}, "LAW": {"grid": "pit lane", "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 1}}},
+      "opening": {"VER": "MEDIUM", "LAW": "MEDIUM"},
+      "benchmark": {"VER": {"tyres": ["MEDIUM", "HARD"], "window": [24, 30]}, "LAW": {"tyres": ["MEDIUM", "SOFT"], "window": [30, 36], "basis": "Published pit-lane alternative used in notebook"}},
+      "inventory_basis": "Conservative fresh-set counts from the four-race notebook; used-set ages unavailable."
+    },
+    {
+      "name": "Baku", "session_id": "2026-r15-race", "circuit": 144,
+      "scheduled_start_utc": "2026-09-26T11:00:00Z", "race_laps": 51,
+      "training_cutoff_utc": "2026-09-25T00:00:00Z", "cutoff_utc": "2026-09-26T10:30:00Z",
+      "evidence_utc": {"weekend_report": "2026-09-25T21:08:00Z"},
+      "sources": {"weekend_report": "https://coffeecornermotorsport.com/azerbaijan-grand-prix-2026-tyre-strategy/"},
+      "allocation": {"HARD": "C3", "MEDIUM": "C4", "SOFT": "C5"}, "mandatory_race_compounds": ["HARD", "MEDIUM"],
+      "green_pit_loss_s": 19.5, "pit_loss_basis": "19.5 s replay assumption",
+      "drivers": {"HAD": {"grid": 4, "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 2}}, "VER": {"grid": 8, "fresh": {"HARD": 1, "MEDIUM": 1, "SOFT": 2}}},
+      "opening": {"HAD": "MEDIUM", "VER": "MEDIUM"},
+      "benchmark": {"HAD": {"tyres": ["MEDIUM", "SOFT"], "window": [26, 32]}, "VER": {"tyres": ["MEDIUM", "SOFT"], "window": [26, 32]}},
+      "inventory_basis": "Conservative fresh-set counts from the four-race notebook; used-set ages unavailable."
+    }
+  ]
+}

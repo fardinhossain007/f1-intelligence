@@ -1,14 +1,14 @@
-# Submitted Hadoop MapReduce outputs
+# Hadoop MapReduce outputs
 
 These files contain the complete reducer output from the Ubuntu VM. Each gzip holds the merged Hadoop `part-*` files as JSON Lines, with one JSON record per line.
 
 | Dataset | Records | Hadoop output directory |
 |---|---:|---|
-| [Stint summary](stints.jsonl.gz) | 7,479 | `/f1/out/archive-strategy-20261207/stint_summary/` |
-| [Pace analysis](pace.jsonl.gz) | 240,218 | `/f1/out/archive-strategy-20261207/pace_analysis/` |
-| [Weekend Briefing](weekend_briefing.jsonl.gz) | 98 | `/f1/out/weekend-briefing-tyre-ages-20261207/` |
+| [Stint summary](stints.jsonl.gz) | 7,479 | `/f1/out/planner-sector-20261209-races/stint_summary/` |
+| [Pace analysis](pace.jsonl.gz) | 339,346 | `/f1/out/planner-sector-20261209-races/pace_analysis/` |
+| [Weekend Briefing](weekend_briefing.jsonl.gz) | 98 | `/f1/out/weekend-practice-wear-filtered-20261209/weekend_briefing/` |
 
-Stint summary and pace analysis cover 131 races through Singapore 2026. Weekend Briefing covers 98 observed sessions and includes later practice sessions published separately from the forecast inputs. The output files contain timing summaries, while raw telemetry and the FastF1 cache are generated or stored locally.
+Stint summary and pace analysis cover 131 races through Singapore 2026. Weekend Briefing covers 98 observed sessions, including practice after the Austin forecast cutoff. The strategy job applies its cutoffs before fitting. Open the dashboard with its [bundled HDFS release](../../dashboard/data/published/manifest.json). The browser already has the converted telemetry files.
 
 Extract the files from the repository root:
 

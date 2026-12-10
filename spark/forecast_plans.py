@@ -1,7 +1,7 @@
 """Simulate dry tyre plans and coordinate the two cars on one pit box."""
 
-from collections import defaultdict
-from itertools import combinations, permutations
+from collections import Counter, defaultdict
+from itertools import combinations, permutations, product
 
 
 MIN_STINT = 8
@@ -35,7 +35,8 @@ def traffic_profile(metrics, race_ids, pit_loss, grid=None, band=None):
     return profile
 
 
-def candidates(predict, reference, team, circuit, distance, caps, pit_loss, traffic, adjustments=None):
+def candidates(predict, reference, team, circuit, distance, caps, pit_loss, traffic, adjustments=None,
+               *, inventory=None, mandatory=(), opening=None):
     keys = [(compound, lap, age) for compound, limit in sorted(caps.items())
             for lap in range(1, distance + 1) for age in range(1, min(lap, limit) + 1)]
     predictions = predict([{"compound": compound, "age": age, "progress": lap / distance,
@@ -46,28 +47,40 @@ def candidates(predict, reference, team, circuit, distance, caps, pit_loss, traf
         amounts.append(amounts[-1] + reference + float(value) + (adjustments or {}).get(compound, 0.0))
     result = []
     for stops in (1, 2):
+        if inventory is None:
+            orders = tuple(permutations(caps, stops + 1))
+        else:
+            orders = tuple(
+                order for order in product(caps, repeat=stops + 1)
+                if len(set(order)) >= 2 and set(order).intersection(mandatory)
+                and (opening is None or order[0] == opening)
+                and all(count <= inventory.get(tyre, 0) for tyre, count in Counter(order).items())
+            )
         for splits in combinations(range(MIN_STINT, distance - MIN_STINT + 1), stops):
             edges = (0, *splits, distance)
             lengths = [end - start for start, end in zip(edges, edges[1:])]
             if min(lengths) < MIN_STINT:
                 continue
-            for tyres in permutations(caps, stops + 1):
+            for tyres in orders:
                 if any(length > caps[tyre] for tyre, length in zip(tyres, lengths)):
                     continue
                 running = sum(sums[tyre, start][length] for tyre, start, length in zip(tyres, edges, lengths))
                 penalty = TRAFFIC_COST_S * sum(traffic.get(lap, 0.0) for lap in splits)
                 result.append({
                     "tyres": tyres, "stops": splits, "seconds": running + pit_loss * stops + penalty,
-                    "degradation": {tyre: length * (length - 1) / 2 for tyre, length in zip(tyres, lengths)},
+                    "degradation": {
+                        tyre: sum(length * (length - 1) / 2 for compound, length in zip(tyres, lengths)
+                                  if compound == tyre) for tyre in set(tyres)
+                    },
                 })
     return sorted(result, key=lambda plan: (plan["seconds"], plan["stops"], plan["tyres"]))
 
 
-def unstacked(plan, other):
-    return not set(plan["stops"]).intersection(other["stops"])
+def unstacked(plan, other, shared_lap=None):
+    return not (set(plan["stops"]).intersection(other["stops"]) - {shared_lap})
 
 
-def allocate(plans, teammate_plans=None):
+def allocate(plans, teammate_plans=None, *, shared_lap=None):
     """Give the first-call driver the best slot within the team's time tolerance."""
     teammate_plans = plans if teammate_plans is None else teammate_plans
     if not plans or not teammate_plans:
@@ -77,7 +90,7 @@ def allocate(plans, teammate_plans=None):
     for first in plans:
         if first["seconds"] + teammate_plans[0]["seconds"] > best_total + PAIR_TOLERANCE_S:
             break
-        second = next((plan for plan in teammate_plans if unstacked(first, plan)), None)
+        second = next((plan for plan in teammate_plans if unstacked(first, plan, shared_lap)), None)
         if second is None:
             continue
         total = first["seconds"] + second["seconds"]
@@ -90,9 +103,18 @@ def allocate(plans, teammate_plans=None):
     return best_pair
 
 
-def summarize(plan, available, other):
+def plan_laps(plan, distance):
+    """Yield the compound and its age for each lap, changing tyres after a stop."""
+    start = 0
+    for tyre, end in zip(plan["tyres"], [*plan["stops"], distance], strict=True):
+        for lap in range(start + 1, end + 1):
+            yield lap, tyre, lap - start
+        start = end
+
+
+def summarize(plan, available, other, *, shared_lap=None):
     near = [p for p in available if p["tyres"] == plan["tyres"] and p["seconds"] <= plan["seconds"] + WINDOW_S
-            and unstacked(p, other)]
+            and unstacked(p, other, shared_lap)]
     return {"tyres": plan["tyres"], "stops": plan["stops"],
             "windows": [sorted({row["stops"][index] for row in near}) for index in range(len(plan["stops"]))],
             "seconds": round(plan["seconds"], 3)}

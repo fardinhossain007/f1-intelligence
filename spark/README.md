@@ -9,19 +9,19 @@ The race forecast uses the pace and stint reducers. The original pace reducer em
 
 The strategy pipeline uses the lap counts when centering pace, fitting the models and measuring error. It compares a weighted median baseline with ridge, evaluates current-season weights of 2×, 4× and 8× in chronological whole-race folds, and reserves the last usable race for a separate pace check. The reported MAE measures deviations around each race’s pace, in seconds. Forecast lap times use the historical circuit median as a reference. The Red Bull drivers share a base pace curve. A race-day update can add driver-specific practice adjustments.
 
-Use the Hadoop outputs from the VM, or run `scripts/refresh_archive_dashboard.sh` to execute the same mappers and reducers locally. The VM command takes a new HDFS output directory:
+Use the Hadoop outputs from the VM. The VM command takes a new HDFS output directory:
 
 ```sh
 bash hadoop/run_mapreduce.sh hdfs races /f1/archive/pre-austin-2026-openf1/laps /f1/out/archive-strategy
 ```
 
-After downloading and merging each reducer’s part files, build the dashboard forecast:
+The [dashboard publication job](../dashboard/README.md) builds the forecast from the HDFS inputs. For a standalone forecast check, download and merge the reducer parts and run:
 
 ```sh
 .venv/fastf1-online/bin/python spark/build_strategy_forecast.py \
   --archive data/hadoop_ready \
   --pace hadoop/out/forecast/pace.jsonl --stints hadoop/out/forecast/stints.jsonl \
-  --target data --output dashboard/data/strategy_forecast.js
+  --target data --output spark/out/strategy_forecast.js
 ```
 
 For a future weekend add a `*_target.json` with the new race identity, circuit, race start, weekend cutoff and scheduled distance. Add pre-cutoff weather and published championship standings when available. A dated pit-loss estimate can override the historical estimate from paired pit entries and lap times. The dated metadata is ignored when issued at or after the cutoff. The default refresh selects the next configured race after the latest observed session. Passing a single file explicitly also allows a frozen historical forecast, provided that race is absent from the observed archive.
@@ -74,23 +74,11 @@ The output contains `backtest_report.json` and a Parquet directory of paired lap
 
 ## Strategy Replay
 
-The 2025 Bahrain and Melbourne runs use only earlier editions of the same circuit to rank dry-race tire plans. The job sets a cutoff at the scheduled start, centers the historical lap times within each earlier race, and fits a linear pace curve for each supported dry compound. It uses the historical race distance and assumes 22 seconds lost per stop unless `--pit-loss` is supplied.
-
-The model searches the candidate one- and two-stop sequences. Stints have an eight-lap minimum, and the upper bound uses a well-sampled tire age within the 95th percentile of earlier dry laps. Pit windows show splits within one second of the best split for a given sequence. The two windows of a two-stop plan should be interpreted together.
-
-The model estimates a dry, green-flag scenario. Historical track temperature is displayed as context. Observed tire changes and rain from the target race appear only in Race Review.
-
-## Run for Bahrain and Melbourne 2025
-
-Pass the eight-race export from [the data guide](../data/README.md) to the job:
+Strategy Replay is a standalone experiment that ranks dry-race tyre plans from earlier editions of the same circuit. It holds out the target race until the observed-results review. Use the full normalized archive to run it:
 
 ```sh
 spark-submit --master 'local[2]' spark/strategy_replay.py \
-  --pilot-dir data/strategy_replay --target-season 2025
+  --archive data/hadoop_ready --target-season 2026
 ```
 
-Use `python3 spark/strategy_replay.py --local-fallback` with the same arguments for the Python runner. Both write `spark/out/strategy_replay.json` by default. Pass that report and the two corresponding MapReduce outputs to `hadoop/export_dashboard_data.py` with `--pilot-dir data/strategy_replay`.
-
-With only the original two-race pilot, there is insufficient prior same-circuit coverage to generate a pre-race replay.
-
-To build the Austin 2026 forecast, use the expanded archive and add `--target-season 2026 --forecast-target data/austin_2026_target.json` to the run. The forecast cutoff is October 23, 2026 UTC, and the 56-lap distance comes from the published schedule. Its dry-race model learns from 2021–2025 Austin editions and reflects the cars and tires used in those seasons. [Official Austin timetable](https://www.formula1.com/en/latest/article/formula-1-msc-cruises-united-states-grand-prix-2026.2u6li2pzNhPzL3TSYaagrm)
+Use `python3 spark/strategy_replay.py --local-fallback` with the same arguments to run without Spark. The command writes `spark/out/strategy_replay.json`. The dashboard forecast uses the separate MapReduce-based workflow above.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# != 4 || ! "$1" =~ ^(local|hdfs)$ || ! "$2" =~ ^(pilot|races|weekend)$ ]]; then
-  echo "Usage: bash $0 <local|hdfs> <pilot|races|weekend> <lap input> <output directory>" >&2
+if [[ $# != 4 || ! "$1" =~ ^(local|hdfs)$ || ! "$2" =~ ^(races|weekend)$ ]]; then
+  echo "Usage: bash $0 <local|hdfs> <races|weekend> <lap input> <output directory>" >&2
   exit 2
 fi
 
@@ -63,9 +63,4 @@ if [[ "$scope" == weekend ]]; then
 else
   run_job stint_summary 3 stints
   run_job pace_analysis 5 pace
-fi
-
-if [[ "$scope" == pilot && "$backend" == local ]]; then
-  python3 "$root/stint_summary/verify_pilot.py" --output "$output/stints.jsonl" --manifest "$root/../data/pilot/manifest.json"
-  python3 "$root/pace_analysis/verify_pace.py" --output "$output/pace.jsonl" --manifest "$root/../data/pilot/manifest.json"
 fi

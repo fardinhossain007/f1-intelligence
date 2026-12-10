@@ -107,9 +107,14 @@ def normalize_laps(session, source_laps, stints, drivers, messages):
                      and item["lap_start"] <= number <= (item["lap_end"] or number)),
                     key=lambda item: item["stint_number"], default={})
         entrant = drivers[driver]
+        practice = session["session_type"].startswith("Practice ")
+        next_lap = index.get((driver, number + 1), {})
         yield {
             "session_id": session["session_id"], "driver_number": str(driver), "team_id": entrant["team_id"],
             "lap_number": number, "lap_time_s": time, "eligible": bool(eligible),
+            "practice_wear_eligible": bool(practice and eligible and number > 1
+                                           and next_lap and not next_lap.get("is_pit_out_lap")),
+            **{f"sector_{i}_s": value for i, value in enumerate(sectors, 1) if practice and positive(value)},
             "stint": stint.get("stint_number"), "compound": stint.get("compound"),
             "tire_age_laps": number - stint["lap_start"] + stint["tyre_age_at_start"] + 1
             if stint and stint.get("tyre_age_at_start") is not None else None,
